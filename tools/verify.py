@@ -550,7 +550,11 @@ if _legal is not None:
                        "specializing in complex trauma", "specialist in trauma",
                        "clinical specialist", "ten years", "Ten years",
                        "a decade", "A decade", "For a decade",
-                       "six years at the VA", "out-of-network provider"):
+                       "six years at the VA", "out-of-network provider",
+                       # Retired 24 Nov 2026: the exposure-therapy FAQ's
+                       # dropout figure and training claim, and the sliding
+                       # scale's named groups.
+                       "dropout", "trained in exposure", "active-duty"):
             _must_not_contain(txt, needle, f"website/{page} [retired positioning]")
 
     # 8c-iii. The VA is named exactly once on the public site, in the About
