@@ -38,18 +38,32 @@ const NAV_ITEMS = [
   { page: 'contact.html',    href: 'contact',     label: 'Get in touch', cta: true },
 ];
 
+// Licences shown on the public site. A licence with show_on_website: false
+// (Texas, which lapses on 31 Dec 2026 and is not taking clients) stays in
+// practice_constants.json for the records and the generated documents, but
+// is left out of every list, state name and footer the website build writes.
+// There is deliberately no inline key for a hidden licence's number: a page
+// that still carries one fails the build as an unknown key.
+const PUBLIC_LICENSES = C.licenses.filter(l => l.show_on_website !== false);
+const publicLicense = abbr => {
+  const l = PUBLIC_LICENSES.find(x => x.abbr === abbr);
+  if (!l) throw new Error(`No public licence for ${abbr}`);
+  return l;
+};
+
+// "(412) 444-8753" -> "+14124448753", for tel: links.
+const PHONE_TEL = '+1' + C.contact.phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+
 // Map of KEY → current value, for <!--@c:KEY-->...<!--/@c--> replacements.
 // Keys are intentionally a small, explicit vocabulary.
 const INLINE = {
   legal_entity:       C.identity.legal_entity,
   clinician_full:     C.identity.clinician_with_credentials,
   npi:                C.registry.npi,
-  lic_pa_full:        `${C.licenses.find(l=>l.abbr==='PA').profession} ${C.licenses.find(l=>l.abbr==='PA').number}`,
-  lic_tx_full:        `${C.licenses.find(l=>l.abbr==='TX').profession} ${C.licenses.find(l=>l.abbr==='TX').number}`,
-  lic_ca_full:        `${C.licenses.find(l=>l.abbr==='CA').profession} ${C.licenses.find(l=>l.abbr==='CA').number}`,
-  lic_pa_number:      C.licenses.find(l=>l.abbr==='PA').number,
-  lic_tx_number:      C.licenses.find(l=>l.abbr==='TX').number,
-  lic_ca_number:      C.licenses.find(l=>l.abbr==='CA').number,
+  lic_pa_full:        `${publicLicense('PA').profession} ${publicLicense('PA').number}`,
+  lic_ca_full:        `${publicLicense('CA').profession} ${publicLicense('CA').number}`,
+  lic_pa_number:      publicLicense('PA').number,
+  lic_ca_number:      publicLicense('CA').number,
   phone:              C.contact.phone,
   email:              C.contact.email,
   email_mailto:       `mailto:${C.contact.email}`,
@@ -78,13 +92,22 @@ const INLINE = {
   training_program_pricing_note: C.training.program_pricing_note,
   training_in_person_metro:    C.training.delivery_in_person_metro,
   training_scoping_minutes:    String(C.training.scoping_call_minutes),
-  states_short:       C.licenses.map(l=>l.abbr).join(', '),
-  states_long:        C.licenses.map(l=>l.state).join(', ').replace(/, ([^,]*)$/, ', and $1'),
+  states_short:       PUBLIC_LICENSES.map(l=>l.abbr).join(', '),
+  states_long:        PUBLIC_LICENSES.length === 2
+                        ? PUBLIC_LICENSES.map(l=>l.state).join(' and ')
+                        : PUBLIC_LICENSES.map(l=>l.state).join(', ').replace(/, ([^,]*)$/, ', and $1'),
   footer_tagline:     C.taglines.footer_tagline,
+  insurance_status:   C.taglines.insurance_status,
+  // The same sentence without its leading "Insurance: ", for places that
+  // already sit under an Insurance label or heading.
+  insurance_status_body: C.taglines.insurance_status.replace(/^Insurance:\s*/, '').replace(/^./, c => c.toUpperCase()),
+  niche_areas:        C.niche.areas_sentence,
+  approaches:         C.niche.approaches_sentence,
   crisis_line:        '988', // just the digits (used inside tel: link and prose)
   licenses_string:    (() => {
-                        const parts = C.licenses.map(l=>`${l.state} (${l.profession} ${l.number})`);
+                        const parts = PUBLIC_LICENSES.map(l=>`${l.state} (${l.profession} ${l.number})`);
                         if (parts.length <= 1) return parts.join('');
+                        if (parts.length === 2) return parts.join(' and ');
                         return parts.slice(0,-1).join(', ') + ', and ' + parts.slice(-1);
                       })(),
 };
@@ -118,7 +141,7 @@ function buildNav(activeFile) {
 }
 
 function buildFooter() {
-  const licenseLinks = C.licenses
+  const licenseLinks = PUBLIC_LICENSES
     .map(l => `        <span class="footer-item">${l.state} ${l.profession} ${l.number}</span>`)
     .join('\n');
   return [
@@ -128,6 +151,8 @@ function buildFooter() {
     '      <div>',
     `        <h3>${C.identity.legal_entity}</h3>`,
     `        <p>${C.taglines.footer_tagline}</p>`,
+    `        <a href="tel:${PHONE_TEL}">${C.contact.phone}</a>`,
+    `        <a href="mailto:${C.contact.email}">${C.contact.email}</a>`,
     '      </div>',
     '      <div>',
     '        <h3>Explore</h3>',
@@ -200,6 +225,12 @@ function replaceAttributeValues(html) {
     // Matches both the current domain and the legacy simonparkertherapy.com
     // domain so any stale hardcoded href values get rewritten on rebuild.
     { from: /mailto:[A-Za-z0-9._%+-]+@(?:simonparker|simonparkertherapy)\.com/g, to: `mailto:${C.contact.email}` },
+    // tel: links to the practice phone (contact page, footer). Matches only a
+    // full +1 ten-digit number, so tel:988 is never touched.
+    { from: /tel:\+1\d{10}/g, to: () => `tel:${PHONE_TEL}` },
+    // JSON-LD "telephone" values, which carry the number in +1-NNN-NNN-NNNN form.
+    { from: /"telephone":\s*"\+1-\d{3}-\d{3}-\d{4}"/g,
+      to: () => `"telephone": "${PHONE_TEL.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '+1-$1-$2-$3')}"` },
     // Framework attributions can appear in <meta name="description">
     // (Attribution is Beck and Ellis, driven from practice_constants.json.
     //  "Trower, Jones, and Dryden" is NOT rewritten: it is the deliberate

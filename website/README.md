@@ -39,4 +39,4 @@ The tone is warm, direct, and British. See `Practice_Voice_and_Bio.md` for the v
 - [ ] Set up email forwarding for `info@simonparker.com`
 - [ ] Add analytics only if HIPAA-safe (avoid Google Analytics on clinical pages)
 - [ ] Test all pages on mobile and desktop
-- [ ] Confirm CA/TX/PA license numbers display correctly in footer
+- [ ] Confirm PA/CA license numbers display correctly in footer (the Texas licence is hidden from the site on purpose: `show_on_website: false` in `tools/practice_constants.json`)

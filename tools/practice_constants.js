@@ -75,7 +75,7 @@ const frameworksCitations = [
 
 // Niche sentence used in bios and landing pages
 const nicheSentence =
-  `I work with ${C.niche.track1_long}, and with ${C.niche.track2_long}.`;
+  `I work with ${C.niche.audience} with ${C.niche.areas_sentence}.`;
 
 // Crisis line used in every document footer and website footer
 const crisisLine = C.crisis.line_full;
