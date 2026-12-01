@@ -63,7 +63,7 @@ EXPECTED = [
     WEB / "robots.txt",
     WEB / "sitemap.xml",
     WEB / "_headers",
-    ROOT / "netlify.toml",
+    ROOT / "wrangler.jsonc",
     IMG / "simon-parker.jpg",
     IMG / "simon-parker-portrait.jpg",
     IMG / "simon-parker-thumb.jpg",
@@ -684,7 +684,7 @@ if _legal is not None:
     # typo, only ones we've actively retired. The one retired value so far
     # is the old "PLLC" legal entity, guarded in section 9 below.
 
-    # Netlify headers file: must include a CSP that allows the Web3Forms
+    # _headers (served by Cloudflare Workers static assets): must include a CSP that allows the Web3Forms
     # form endpoint, otherwise contact form submissions will be blocked in
     # production. These are failures (not warnings) because a missing rule
     # here is a silent user-facing bug.
@@ -705,21 +705,40 @@ if _legal is not None:
             else:
                 fail(f"website/_headers: missing {label}")
     else:
-        fail("website/_headers missing (Netlify will not set security headers)")
+        fail("website/_headers missing (Cloudflare will not set security headers)")
 
-    # netlify.toml: must point `publish` at the `website` directory, otherwise
-    # Netlify will publish the repo root and expose the tools/, compliance/,
-    # and clinical_forms/ folders to the public web.
-    netlify_toml = ROOT / "netlify.toml"
-    if netlify_toml.exists():
-        toml_txt = netlify_toml.read_text(encoding="utf-8")
-        if 'publish = "website"' in toml_txt:
-            ok("netlify.toml: publish directory is 'website'")
-        else:
-            fail("netlify.toml: publish directory is NOT set to 'website' "
-                 "— Netlify would expose the whole repo")
+    # wrangler.jsonc: the site is a Cloudflare Worker serving static assets,
+    # and assets.directory must be `website`. Pointed at the repo root, it
+    # would publish tools/ and everything else in the checkout. (This replaces
+    # the old netlify.toml publish-directory check; Netlify no longer hosts
+    # the site and netlify.toml was removed on 30 Nov 2026.)
+    import json as _json
+    wrangler = ROOT / "wrangler.jsonc"
+    if wrangler.exists():
+        # JSONC: drop whole-line // comments before parsing.
+        _lines = [l for l in wrangler.read_text(encoding="utf-8").splitlines()
+                  if not l.lstrip().startswith("//")]
+        try:
+            _assets = _json.loads("\n".join(_lines)).get("assets", {})
+        except ValueError as e:
+            _assets = None
+            fail(f"wrangler.jsonc does not parse: {e}")
+        if _assets is not None:
+            if _assets.get("directory") == "website":
+                ok("wrangler.jsonc: assets directory is 'website'")
+            else:
+                fail(f"wrangler.jsonc: assets directory is {_assets.get('directory')!r}, "
+                     "not 'website' — the Worker would publish the wrong folder")
+            if _assets.get("not_found_handling") == "404-page":
+                ok("wrangler.jsonc: missing URLs get website/404.html")
+            else:
+                fail("wrangler.jsonc: assets.not_found_handling is not '404-page'")
     else:
-        fail("netlify.toml missing (Netlify cannot locate the site folder)")
+        fail("wrangler.jsonc missing (Cloudflare cannot locate the site folder)")
+    if (ROOT / "netlify.toml").exists():
+        fail("netlify.toml is back: hosting is Cloudflare Workers, see README.md")
+    else:
+        ok("no netlify.toml (hosting is Cloudflare Workers)")
 
     # 8g-pre-launch: Warn if the Web3Forms access key placeholder has not yet
     # been replaced with a real key. Flagged as a warning (not a failure) so
