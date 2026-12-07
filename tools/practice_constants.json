@@ -26,7 +26,9 @@
       "state": "Texas",
       "abbr": "TX",
       "profession": "LCSW",
-      "number": "103592"
+      "number": "103592",
+      "show_on_website": false,
+      "_note": "Lapses 31 Dec 2026. The practice is not taking Texas clients, so this licence is kept here for the records and the generated documents but hidden from the public website. build_website.js leaves out every licence with show_on_website set to false (footer, licence lists, state lists), and verify.py fails if a hidden licence turns up on a public page."
     },
     {
       "state": "California",
@@ -87,12 +89,12 @@
     "scoping_call_minutes": 15
   },
   "niche": {
-    "track1_short": "adults in high-pressure roles",
-    "track1_long": "adults in high-pressure roles who look fine on the outside but feel stretched thin underneath",
-    "track2_short": "veterans, active-duty service members, and first responders",
-    "track2_long": "veterans, active-duty service members, and first responders carrying the weight of service",
-    "combined_short": "adults in high-pressure roles, or going through a stressful chapter",
-    "combined_long": "adults in high-pressure roles, or going through a stressful chapter. Deep specialist experience with veterans, active-duty service members, and first responders."
+    "_doc": "Positioning as of 24 Nov 2026. Replaces the dual-track niche (professionals + veterans/first responders), which is retired. Simon is not a trauma specialist and is not to be presented as one: depression, anxiety and trauma-related problems are three equal areas, and nothing leads with trauma or PTSD. See PROJECT_README.md, 'Positioning and voice'.",
+    "audience": "adults",
+    "areas": ["depression", "anxiety", "trauma-related problems"],
+    "areas_sentence": "depression, anxiety, and trauma-related problems",
+    "approaches_sentence": "CBT (Cognitive Behavioural Counselling), IPT, and psychodynamic therapy",
+    "summary": "Adults with depression, anxiety, and trauma-related problems. CBT, IPT, and psychodynamic therapy. Telehealth in Pennsylvania and California."
   },
   "frameworks": {
     "cbc": {
@@ -109,13 +111,22 @@
       "short": "IPT (Interpersonal Psychotherapy)",
       "attribution": "Weissman, Markowitz, and Klerman",
       "citation": "Weissman, M. M., Markowitz, J. C., & Klerman, G. L. (2018). The Guide to Interpersonal Psychotherapy: Updated and Expanded Edition. Oxford University Press."
+    },
+    "psychodynamic": {
+      "_note": "Confirmed as an offering, 24 Nov 2026. Attribution and citation still to come from Simon. Do not fill them in from anywhere else.",
+      "name": "Psychodynamic therapy",
+      "short": "psychodynamic therapy",
+      "attribution": "",
+      "citation": ""
     }
   },
   "voice_paragraph_locked": "I'm a British therapist, and let's be honest, British people are not exactly famous for spilling our feelings. If talking openly feels unnatural, that's okay. I'm used to it. You won't get judgment or a wall of therapist-speak here. Just a thoughtful space to be honest, reflect, and grow.",
   "taglines": {
-    "hero_short": "Therapy for adults in high-pressure roles, or going through a stressful chapter.",
-    "footer_tagline": "Therapy for adults in high-pressure roles, or going through a stressful chapter. Telehealth across Pennsylvania, Texas, and California.",
-    "meta_description": "Therapy with Simon Parker, LCSW. Ten years specializing in trauma and PTSD. Telehealth across Pennsylvania, Texas, and California."
+    "hero_short": "Therapy for adults with depression, anxiety, and trauma-related problems.",
+    "footer_tagline": "Therapy for adults with depression, anxiety, and trauma-related problems. Telehealth in Pennsylvania and California.",
+    "meta_description": "Therapy with Simon Parker, LCSW, for adults with depression, anxiety, and trauma-related problems. CBT, IPT, and psychodynamic therapy. Telehealth in Pennsylvania and California.",
+    "insurance_status": "Insurance: in-network status is in progress. Private pay is available now.",
+    "_insurance_status_note": "Public wording for insurance while panels are pending. Name no insurer here or on the site until a panel has actually approved, and never say or imply in-network status before then. This is the only entry: build_website.js renders it in full through the insurance_status marker, and without its leading 'Insurance: ' (insurance_status_body) where the page already labels it Insurance."
   },
   "crisis": {
     "line_short": "If you are in crisis, call or text 988.",
@@ -136,7 +147,7 @@
     "good_faith_estimate_required": true
   },
   "insurance": {
-    "_doc": "Practice strategy: in-network with select PA commercial plans; out-of-network in TX, CA, and with all other PA plans. Update in_network_panels[STATE] when a panel actually approves. build_docs.js, build_clinical_forms.js and IC §4 read from these arrays so a single SSOT change propagates. build_website.js does NOT: the public site states the out-of-network arrangement in hand-written prose on fees.html and twice on faq.html (visible copy and FAQPage JSON-LD), and its fees-page cost estimator assumes out-of-network throughout. Adding a panel here will update the documents and leave the website wrong. See HANDOVER.md, ‘When a panel actually approves’. Set billing.accepts_insurance to true once any panel is active. This repository is public: panels in progress and credentialing dates are tracked privately and must not be added here.",
+    "_doc": "Practice strategy: in-network with select PA commercial plans; out-of-network in TX, CA, and with all other PA plans. Update in_network_panels[STATE] when a panel actually approves. build_docs.js, build_clinical_forms.js and IC §4 read from these arrays so a single SSOT change propagates. build_website.js does NOT: the public site states insurance status through taglines.insurance_status (the insurance_status marker) plus hand-written prose on fees.html and faq.html (visible copy and FAQPage JSON-LD), and its fees-page cost estimator models out-of-network reimbursement only. Adding a panel here will update the documents and leave the website wrong. See HANDOVER.md, ‘When a panel actually approves’. Set billing.accepts_insurance to true once any panel is active. This repository is public: panels in progress and credentialing dates are tracked privately and must not be added here.",
     "in_network_panels": {
       "PA": [],
       "TX": [],

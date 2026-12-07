@@ -46,8 +46,8 @@ COMPLIANCE_FOOTER = (
 )
 
 NICHE_SENTENCE = (
-    f"I work with {C['niche']['track1_long']}, "
-    f"and with {C['niche']['track2_long']}."
+    f"I work with {C['niche']['audience']} "
+    f"with {C['niche']['areas_sentence']}."
 )
 
 FRAMEWORKS_SENTENCE = (

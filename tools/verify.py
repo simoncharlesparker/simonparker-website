@@ -4,7 +4,7 @@
 Checks:
 - All expected files exist and are non-empty.
 - HTML pages all reference styles.css, have no broken local links, and include
-  the dual-track/British-voice content markers.
+  the positioning/British-voice content markers.
 - Images load and are the expected dimensions.
 - All 5 docx compliance files validate and contain key required phrases.
 - Voice guide has both v1 and v2 sections and the verbatim British paragraph.
@@ -63,7 +63,7 @@ EXPECTED = [
     WEB / "robots.txt",
     WEB / "sitemap.xml",
     WEB / "_headers",
-    ROOT / "netlify.toml",
+    ROOT / "wrangler.jsonc",
     IMG / "simon-parker.jpg",
     IMG / "simon-parker-portrait.jpg",
     IMG / "simon-parker-thumb.jpg",
@@ -99,16 +99,22 @@ MUST_HEAD = [
     ('property="og:image"',      "og:image meta tag"),
 ]
 PAGE_SPECIFIC = {
-    "index.html":    ["high-pressure roles", "trauma and PTSD",
+    # Positioning from 24 Nov 2026: depression, anxiety, and trauma-related
+    # problems as three equal areas; CBT (Cognitive Behavioural Counselling),
+    # IPT, and psychodynamic therapy named on the home page.
+    "index.html":    ["high-pressure roles", "trauma-related problems",
                       "credibility", "path-tile",
                       "Deciding whether to reach out",
                       "Who I work with",
-                      "moral injury",
+                      "CBT (Cognitive Behavioural Counselling), IPT, and psychodynamic therapy",
+                      "MSW, University of Southern California",
                       "ProfessionalService"],
-    "about.html":    ["British therapist", "VA", "moral injury",
+    "about.html":    ["British therapist", "VA", "psychodynamic therapy",
                       "simon-parker-portrait.jpg", "CW024575",
                       "\"@type\": \"Person\""],
-    "approach.html": ["Beckian CBT", "REBT", "Interpersonal Psychotherapy", "IPT",
+    "approach.html": ["Beckian", "REBT", "Interpersonal Psychotherapy", "IPT",
+                      "Cognitive Behavioural Counselling", "Psychodynamic therapy",
+                      "Trauma-related problems",
                       "Beck and Ellis", "Weissman", "Why I do this", "fifteen years"],
     "fees.html":     ["$185", "Good Faith Estimate", "out-of-network",
                       "What's included", "Sliding scale",
@@ -127,7 +133,7 @@ PAGE_SPECIFIC = {
                       "fifteen years", "I'm British",
                       "by exception",
                       "First-cohort pricing"],
-    "faq.html":      ["988", "out-of-network", "Beckian CBT", "IPT",
+    "faq.html":      ["988", "out-of-network", "Beckian CBT", "IPT", "psychodynamic",
                       "FAQPage"],
     "contact.html":  ["consultation", "info@simonparker.com",
                       "direct-contact",
@@ -330,7 +336,7 @@ section("Practice voice and bio")
 voice = (ROOT / "Practice_Voice_and_Bio.md").read_text()
 VOICE_CHECKS = [
     "v1 (original)",
-    "v4 (current)",
+    "v5 (current",
     "spilling our feelings",         # verbatim paragraph
     "wall of therapist-speak",       # verbatim paragraph
     "Beckian CBT",
@@ -339,7 +345,8 @@ VOICE_CHECKS = [
     "Beck and Ellis",
     "CW024575",
     "high-pressure roles",
-    "veterans, active-duty",
+    "trauma-related problems",
+    "psychodynamic therapy",
 ]
 for n in VOICE_CHECKS:
     if n in voice: ok(f"voice guide: has '{n}'")
@@ -448,6 +455,14 @@ try:
     _lic_pa = next(l for l in PC.C["licenses"] if l["abbr"] == "PA")["number"]
     _lic_tx = next(l for l in PC.C["licenses"] if l["abbr"] == "TX")["number"]
     _lic_ca = next(l for l in PC.C["licenses"] if l["abbr"] == "CA")["number"]
+    # Licences kept in the constants for the records but never shown on the
+    # website (Texas, which lapses on 31 Dec 2026).
+    _hidden_lics = [l for l in PC.C["licenses"] if l.get("show_on_website") is False]
+    _insurance_status = PC.C["taglines"]["insurance_status"]
+    # The same entry without its leading "Insurance: ", as build_website.js
+    # renders it under an existing Insurance label (insurance_status_body).
+    _insurance_body = re.sub(r"^Insurance:\s*", "", _insurance_status)
+    _insurance_body = _insurance_body[:1].upper() + _insurance_body[1:]
     ok("practice_constants.py loaded cleanly")
 except Exception as e:
     fail(f"practice_constants.py failed to load: {e}")
@@ -461,17 +476,17 @@ if _legal is not None:
         "index.html":   [(_legal, "legal_entity"),
                          (_city, "office city")],
         "about.html":   [(_lic_pa, "PA licence #"),
-                         (_lic_tx, "TX licence #"),
                          (_lic_ca, "CA licence #"),
                          (_npi, "NPI"),
                          (_cbc_attr, "CBC attribution"),
                          (_ipt_attr, "IPT attribution")],
         "approach.html":[(_cbc_attr, "CBC attribution"),
                          (_ipt_attr, "IPT attribution")],
-        "fees.html":    [(_fee50, "50-min fee")],
         "faq.html":     [(_lic_pa, "PA licence #"),
-                         (_lic_tx, "TX licence #"),
-                         (_lic_ca, "CA licence #")],
+                         (_lic_ca, "CA licence #"),
+                         (_insurance_body, "insurance status")],
+        "fees.html":    [(_fee50, "50-min fee"),
+                         (_insurance_status, "insurance status")],
         # No page asserts an opening date any more: commit 86f4468 retired
         # the "In-person in Pittsburgh from summer 2026" line sitewide, and
         # this check went on demanding it, which is why it failed for weeks.
@@ -504,13 +519,55 @@ if _legal is not None:
         for needle, label in items:
             _must_contain(txt, needle, f"website/{page} [{label}]")
 
-    # 8c. Every website page should have the shared footer values
+    # 8c. Every website page should have the shared footer values, including
+    # the practice phone and email from the constants.
     for page in PAGES:
         txt = (WEB / page).read_text(encoding="utf-8")
         _must_contain(txt, _legal, f"website/{page} [footer legal_entity]")
         _must_contain(txt, _lic_pa, f"website/{page} [footer PA #]")
-        _must_contain(txt, _lic_tx, f"website/{page} [footer TX #]")
         _must_contain(txt, _lic_ca, f"website/{page} [footer CA #]")
+        _must_contain(txt, _phone, f"website/{page} [footer phone]")
+        _must_contain(txt, _email, f"website/{page} [footer email]")
+
+    # 8c-i. A licence marked show_on_website: false must not reach any public
+    # page, by number or by state name. 404.html is included: it is public too.
+    for page in LINK_CHECKED:
+        txt = (WEB / page).read_text(encoding="utf-8")
+        for lic in _hidden_lics:
+            for needle in (lic["number"], lic["state"]):
+                _must_not_contain(txt, needle, f"website/{page} [hidden {lic['abbr']} licence]")
+
+    # 8c-ii. Positioning guards, on every public page. The practice is not
+    # presented as trauma-led, trauma-specialist or out-of-network-only, and
+    # public copy carries no clinical year counts: the old "a decade" and "ten
+    # years" claims were wrong (MSW 2017; federal service since 2021).
+    for page in LINK_CHECKED:
+        txt = (WEB / page).read_text(encoding="utf-8")
+        # Panels still in progress are never named on the site (and one has
+        # already said it is closed), so no insurer names either.
+        for needle in ("Highmark", "Aetna", "UPMC",
+                       "Trauma &amp; PTSD", "specializing in trauma",
+                       "specializing in complex trauma", "specialist in trauma",
+                       "clinical specialist", "ten years", "Ten years",
+                       "a decade", "A decade", "For a decade",
+                       "six years at the VA", "out-of-network provider",
+                       # Retired 24 Nov 2026: the exposure-therapy FAQ's
+                       # dropout figure and training claim, and the sliding
+                       # scale's named groups.
+                       "dropout", "trained in exposure", "active-duty"):
+            _must_not_contain(txt, needle, f"website/{page} [retired positioning]")
+
+    # 8c-iii. The VA is named exactly once on the public site, in the About
+    # bio, as one biographical detail (5 CFR 2635.702(b)). Not in titles,
+    # descriptions, taglines, the credentials strip or structured data.
+    _va_hits = {page: len(re.findall(r"\bVA\b|Veterans Affairs",
+                                     (WEB / page).read_text(encoding="utf-8")))
+                for page in LINK_CHECKED}
+    _va_hits = {k: v for k, v in _va_hits.items() if v}
+    if _va_hits == {"about.html": 1}:
+        ok("website: the VA is named once, in the About bio")
+    else:
+        fail(f"website: the VA must be named exactly once, in about.html; found {_va_hits}")
 
     # 8d. Compliance .docx files pick up the constants.
     # Expectations are tuned to what each document actually contains
@@ -627,7 +684,7 @@ if _legal is not None:
     # typo, only ones we've actively retired. The one retired value so far
     # is the old "PLLC" legal entity, guarded in section 9 below.
 
-    # Netlify headers file: must include a CSP that allows the Web3Forms
+    # _headers (served by Cloudflare Workers static assets): must include a CSP that allows the Web3Forms
     # form endpoint, otherwise contact form submissions will be blocked in
     # production. These are failures (not warnings) because a missing rule
     # here is a silent user-facing bug.
@@ -648,21 +705,40 @@ if _legal is not None:
             else:
                 fail(f"website/_headers: missing {label}")
     else:
-        fail("website/_headers missing (Netlify will not set security headers)")
+        fail("website/_headers missing (Cloudflare will not set security headers)")
 
-    # netlify.toml: must point `publish` at the `website` directory, otherwise
-    # Netlify will publish the repo root and expose the tools/, compliance/,
-    # and clinical_forms/ folders to the public web.
-    netlify_toml = ROOT / "netlify.toml"
-    if netlify_toml.exists():
-        toml_txt = netlify_toml.read_text(encoding="utf-8")
-        if 'publish = "website"' in toml_txt:
-            ok("netlify.toml: publish directory is 'website'")
-        else:
-            fail("netlify.toml: publish directory is NOT set to 'website' "
-                 "— Netlify would expose the whole repo")
+    # wrangler.jsonc: the site is a Cloudflare Worker serving static assets,
+    # and assets.directory must be `website`. Pointed at the repo root, it
+    # would publish tools/ and everything else in the checkout. (This replaces
+    # the old netlify.toml publish-directory check; Netlify no longer hosts
+    # the site and netlify.toml was removed on 30 Nov 2026.)
+    import json as _json
+    wrangler = ROOT / "wrangler.jsonc"
+    if wrangler.exists():
+        # JSONC: drop whole-line // comments before parsing.
+        _lines = [l for l in wrangler.read_text(encoding="utf-8").splitlines()
+                  if not l.lstrip().startswith("//")]
+        try:
+            _assets = _json.loads("\n".join(_lines)).get("assets", {})
+        except ValueError as e:
+            _assets = None
+            fail(f"wrangler.jsonc does not parse: {e}")
+        if _assets is not None:
+            if _assets.get("directory") == "website":
+                ok("wrangler.jsonc: assets directory is 'website'")
+            else:
+                fail(f"wrangler.jsonc: assets directory is {_assets.get('directory')!r}, "
+                     "not 'website' — the Worker would publish the wrong folder")
+            if _assets.get("not_found_handling") == "404-page":
+                ok("wrangler.jsonc: missing URLs get website/404.html")
+            else:
+                fail("wrangler.jsonc: assets.not_found_handling is not '404-page'")
     else:
-        fail("netlify.toml missing (Netlify cannot locate the site folder)")
+        fail("wrangler.jsonc missing (Cloudflare cannot locate the site folder)")
+    if (ROOT / "netlify.toml").exists():
+        fail("netlify.toml is back: hosting is Cloudflare Workers, see README.md")
+    else:
+        ok("no netlify.toml (hosting is Cloudflare Workers)")
 
     # 8g-pre-launch: Warn if the Web3Forms access key placeholder has not yet
     # been replaced with a real key. Flagged as a warning (not a failure) so

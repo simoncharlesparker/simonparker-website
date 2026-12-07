@@ -28,7 +28,7 @@ The site speaks to two groups:
 The tone is warm, direct, and British. See `Practice_Voice_and_Bio.md` for the voice guide and bio variants.
 
 ## Compliance & hosting notes
-- Hosting: TBD. Any static host works (Cloudflare Pages, Netlify, GitHub Pages, Vercel static).
+- Hosting: Cloudflare Workers, serving this folder as static assets (see `wrangler.jsonc` and the root `README.md`).
 - The contact form posts via `mailto:` as a placeholder. Replace with a HIPAA-compliant intake form (e.g., SimplePractice widget, JotForm HIPAA, or a Cloudflare Worker with BAA) before launch.
 - Before go-live, confirm `info@simonparker.com` routes correctly and the practice phone `(412) 444-8753` is live.
 - All pages include a 988 crisis link and a statement that the practice is not a crisis service.
@@ -39,4 +39,4 @@ The tone is warm, direct, and British. See `Practice_Voice_and_Bio.md` for the v
 - [ ] Set up email forwarding for `info@simonparker.com`
 - [ ] Add analytics only if HIPAA-safe (avoid Google Analytics on clinical pages)
 - [ ] Test all pages on mobile and desktop
-- [ ] Confirm CA/TX/PA license numbers display correctly in footer
+- [ ] Confirm PA/CA license numbers display correctly in footer (the Texas licence is hidden from the site on purpose: `show_on_website: false` in `tools/practice_constants.json`)
