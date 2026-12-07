@@ -125,7 +125,7 @@
     "hero_short": "Therapy for adults with depression, anxiety, and trauma-related problems.",
     "footer_tagline": "Therapy for adults with depression, anxiety, and trauma-related problems. Telehealth in Pennsylvania and California.",
     "meta_description": "Therapy with Simon Parker, LCSW, for adults with depression, anxiety, and trauma-related problems. CBT, IPT, and psychodynamic therapy. Telehealth in Pennsylvania and California.",
-    "insurance_status": "Insurance: in-network status with major plans is in progress. Private pay is available now.",
+    "insurance_status": "Insurance: in-network status is in progress. Private pay is available now.",
     "_insurance_status_note": "Public wording for insurance while panels are pending. Name no insurer here or on the site until a panel has actually approved, and never say or imply in-network status before then. This is the only entry: build_website.js renders it in full through the insurance_status marker, and without its leading 'Insurance: ' (insurance_status_body) where the page already labels it Insurance."
   },
   "crisis": {
