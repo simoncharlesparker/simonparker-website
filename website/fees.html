@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fees | Simon Parker Therapy</title>
-<meta name="description" content="Simon Parker Therapy fees, payment, insurance and Good Faith Estimate information. Telehealth in Pennsylvania and California.">
+<meta name="description" content="Simon Parker Therapy fees, insurance, payment and Good Faith Estimate information. Joining insurance networks. Telehealth in Pennsylvania and California.">
 <link rel="canonical" href="https://simonparker.com/fees">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta property="og:title" content="Fees | Simon Parker Therapy">
-<meta property="og:description" content="Transparent fees. A free 15-minute consultation and a flat $185 session rate. Insurance panels in progress; private pay available now.">
+<meta property="og:description" content="Joining insurance networks. A free 15-minute consultation and a flat $185 session rate, with self-pay on request.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://simonparker.com/fees">
 <meta property="og:image" content="https://simonparker.com/images/og-card.jpg">
@@ -50,7 +50,19 @@
     </div>
 
     <div class="prose">
-      <p>I keep fees simple, and I tell you what they are before you book. No surprise line items. <strong><!--@c:insurance_status-->Insurance: in-network status is in progress. Private pay is available now.<!--/@c--></strong> I'm not in network with any insurer yet.</p>
+      <p>I keep fees simple, and I tell you what they are before you book. No surprise line items. <strong><!--@c:insurance_status-->Insurance: joining insurance networks.<!--/@c--> <!--@c:avail_status-->Not yet accepting new clients.<!--/@c--></strong> I'm not in network with any insurer yet, and I'll update this page as soon as that changes.</p>
+    </div>
+
+    <div class="callout">
+      <h2>Your right to a Good Faith Estimate.</h2>
+      <p>You have the right to receive a &ldquo;Good Faith Estimate&rdquo; explaining how much your care will cost. Under the federal No Surprises Act, health care providers need to give patients who don&rsquo;t have insurance or who are not using insurance an estimate of the bill for items and services.</p>
+      <ul>
+        <li>You have the right to receive a Good Faith Estimate for the total expected cost of any non-emergency items or services. This includes related costs like medical tests, prescription drugs, equipment, and hospital fees.</li>
+        <li>Make sure your health care provider gives you a Good Faith Estimate in writing at least 1 business day before your medical service or item. You can also ask your health care provider, and any other provider you choose, for a Good Faith Estimate before you schedule an item or service.</li>
+        <li>If you receive a bill that is at least $400 more than your Good Faith Estimate, you can dispute the bill.</li>
+        <li>Make sure to save a copy or picture of your Good Faith Estimate.</li>
+      </ul>
+      <p>For questions or more information about your right to a Good Faith Estimate, visit <a href="https://www.cms.gov/nosurprises" rel="noopener">www.cms.gov/nosurprises</a> or call 1-800-985-3059.</p>
     </div>
 
     <section aria-labelledby="fees-rates">
@@ -65,7 +77,7 @@
         <div class="card">
           <h3>Individual session (50 min)</h3>
           <p><strong><!--@c:fee_50-->$185<!--/@c--></strong></p>
-          <p>Standard weekly or fortnightly sessions, by secure telehealth in Pennsylvania or California.</p>
+          <p>Standard weekly or fortnightly sessions, by secure telehealth in Pennsylvania or California. With insurance, what you pay depends on your plan.</p>
         </div>
       </div>
     </section>
@@ -73,103 +85,35 @@
     <div class="band-alt">
       <div>
         <h2>Insurance.</h2>
-        <p><strong><!--@c:insurance_status_body-->In-network status is in progress. Private pay is available now.<!--/@c--></strong> Until a panel has approved me I am not in network with anyone, and I will update this page as soon as that changes.</p>
-        <p>In the meantime, if your plan has out-of-network benefits, I can provide a monthly <strong>superbill</strong> (an itemized statement with the codes your insurer needs) that you can submit for possible reimbursement. Reimbursement varies widely. Many PPO and POS plans reimburse between 40% and 70% of the session fee after the out-of-network deductible is met. Before your first session I recommend calling your insurer and asking:</p>
-        <p><em>"What are my out-of-network outpatient mental health benefits? Is there a deductible, and how much of it is met? What percentage do you reimburse after the deductible? And is CPT code 90834 covered under my plan?"</em></p>
+        <p><strong><!--@c:insurance_status_body-->Joining insurance networks.<!--/@c--></strong> Until a panel has approved me I am not in network with anyone, and I will update this page as soon as that changes.</p>
+        <p>Once I'm in network with your plan, I bill the plan directly. You pay whatever copay, coinsurance, or deductible your plan sets, at the time of service.</p>
+        <p>Self-pay is available on request.</p>
       </div>
       <div>
         <h2>Payment &amp; cancellation.</h2>
         <p>Payment is due at the time of service. I accept credit and debit cards, including HSA and FSA cards, via a HIPAA-compliant payment processor. A valid card is kept securely on file and charged after each session.</p>
-        <p><strong>Cancellation:</strong> 24 hours' notice, or the full fee applies. Life happens. Tell me as early as you can and we'll usually find a way to reschedule inside the week without a charge.</p>
+        <p><strong>Cancellation:</strong> 24 hours' notice, or the full fee applies. Insurers don't pay for missed sessions, so this fee is charged to you. Life happens. Tell me as early as you can and we'll usually find a way to reschedule inside the week without a charge.</p>
       </div>
     </div>
-
-    <!-- Out-of-network cost estimator.
-         Hidden by default and revealed by estimator.js, so with scripting off
-         the page simply keeps the prose above, which says the same thing in
-         words, rather than showing a form that cannot work.
-         data-session-fee is rewritten from practice_constants.json on every
-         build (see replaceAttributeValues in tools/build_website.js), so the
-         fee here can never drift from the one quoted further up the page. -->
-    <section class="estimator sp-top-lg" id="estimator"
-             aria-labelledby="estimator-heading"
-             data-session-fee="185" hidden>
-      <h2 id="estimator-heading">Paying privately? What will it actually cost you?</h2>
-      <p class="estimator-intro">If you pay privately and plan to claim out-of-network benefits, the reimbursement is genuinely hard to work out, and the arithmetic is the main reason people put off asking. Put your plan&rsquo;s numbers in and you&rsquo;ll get a realistic picture. Everything is worked out in your browser &mdash; nothing is sent anywhere, and nothing is stored.</p>
-
-      <div class="estimator-grid">
-        <div class="estimator-fields">
-          <div class="est-field">
-            <label for="est-deductible">Your out-of-network deductible</label>
-            <div class="est-input"><span class="est-prefix">$</span><input type="text" id="est-deductible" inputmode="numeric" autocomplete="off" placeholder="1,500"></div>
-            <p class="est-hint">Enter 0 if your plan has no out-of-network deductible.</p>
-          </div>
-
-          <div class="est-field">
-            <label for="est-met">How much of it you&rsquo;ve already met</label>
-            <div class="est-input"><span class="est-prefix">$</span><input type="text" id="est-met" inputmode="numeric" autocomplete="off" placeholder="0"></div>
-          </div>
-
-          <div class="est-field">
-            <label for="est-rate">Reimbursement rate after the deductible</label>
-            <div class="est-input"><input type="text" id="est-rate" inputmode="numeric" autocomplete="off" placeholder="60"><span class="est-suffix">%</span></div>
-            <p class="est-hint">Most PPO and POS plans fall between 40% and 70%.</p>
-          </div>
-
-          <div class="est-field">
-            <label for="est-allowed">What your plan allows per session <span class="est-optional">optional</span></label>
-            <div class="est-input"><span class="est-prefix">$</span><input type="text" id="est-allowed" inputmode="numeric" autocomplete="off"></div>
-            <p class="est-hint">Insurers reimburse a percentage of their own &ldquo;allowed amount&rdquo;, which is often lower than the fee. This is the single biggest reason estimates come in high. Leave it blank and I&rsquo;ll assume they allow the full fee.</p>
-          </div>
-
-          <div class="est-field">
-            <label for="est-frequency">How often you expect to meet</label>
-            <select id="est-frequency">
-              <option value="52">Weekly</option>
-              <option value="26">Fortnightly</option>
-              <option value="12">Monthly</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="estimator-output">
-          <div class="est-result" id="est-result" role="status" aria-live="polite">
-            <p class="est-placeholder">Enter your deductible to see an estimate.</p>
-          </div>
-        </div>
-      </div>
-
-      <p class="estimator-note"><strong>This is an estimate, not a quote.</strong> It assumes your plan covers outpatient mental health out of network, that CPT 90834 is a covered code, and that no session limit or pre-authorisation applies. Deductibles usually reset each year. Your insurer is the only one who can tell you what you will actually be reimbursed &mdash; the questions to ask them are above.</p>
-    </section>
 
     <section class="sp-top-lg">
       <h2>What's included. What isn't.</h2>
       <div class="cards">
         <div class="card">
           <h3>Included</h3>
-          <p>Brief between-session emails for scheduling or short clarifications. A monthly superbill. A written Good Faith Estimate before we begin. A copy of any short reflection work or handouts we use.</p>
+          <p>Brief between-session emails for scheduling or short clarifications. A written Good Faith Estimate before we begin, if you pay for yourself. A copy of any short reflection work or handouts we use.</p>
         </div>
         <div class="card">
           <h3>Not included</h3>
-          <p>Court letters, fitness-for-duty evaluations, custody assessments, forensic reports, long clinical letters for third parties, or insurance pre-authorizations. These are specialized services I don't provide, and trying to stretch therapy to cover them usually serves neither the therapy nor the request.</p>
+          <p>Court letters, fitness-for-duty evaluations, custody assessments, forensic reports, or long clinical letters for third parties. These are specialized services I don't provide, and trying to stretch therapy to cover them usually serves neither the therapy nor the request.</p>
         </div>
       </div>
     </section>
 
-    <div class="callout">
-      <h3>Good Faith Estimate (No Surprises Act).</h3>
-      <p>Under the federal No Surprises Act, you are entitled to a Good Faith Estimate of the expected charges for your care before your first session, and at least annually thereafter. I provide this in writing before we begin. If your actual charges exceed the estimate by $400 or more, you have the right to dispute the bill. Ask me for a copy at any time.</p>
-    </div>
-
-    <div class="callout">
-      <h3>Sliding scale.</h3>
-      <p>I keep a small number of reduced-fee places for clients paying privately for whom the standard fee would be a real barrier. Please ask. I'd rather have the conversation than have you quietly decide not to reach out.</p>
-    </div>
-
     <div class="callout sp-top-lg">
-      <h3>Start with a free 15-minute call.</h3>
-      <p>It's the cleanest way to find out whether this is right for you, with no obligation on either side.</p>
-      <p><a href="contact" class="btn btn-primary" style="margin-top: 8px;">Book a free 15-minute call</a></p>
+      <h3><!--@c:avail_cta_heading-->Not yet accepting new clients.<!--/@c--></h3>
+      <p><!--@c:avail_cta_text-->You're welcome to email or phone to ask about availability, and I'll reply within two business days.<!--/@c--></p>
+      <p><a href="contact" class="btn btn-primary" style="margin-top: 8px;"><!--@c:avail_cta_button-->Get in touch<!--/@c--></a></p>
     </div>
   </div>
 </main>
@@ -211,6 +155,5 @@
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "8b80d00111b74a5a9383285f330f3db0"}'></script>
 <!--/@block:analytics-->
 <script src="site.js" defer></script>
-<script src="estimator.js" defer></script>
 </body>
 </html>

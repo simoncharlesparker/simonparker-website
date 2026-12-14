@@ -17,7 +17,7 @@ const path = require('path');
 const C = require('./practice_constants');
 
 const WEB = path.join(__dirname, '..', 'website');
-const PAGES = ['index.html', 'about.html', 'approach.html', 'fees.html', 'for-teams.html', 'faq.html', 'contact.html', 'privacy.html', 'thank-you.html'];
+const PAGES = ['index.html', 'about.html', 'approach.html', 'fees.html', 'for-teams.html', 'faq.html', 'contact.html', 'privacy.html'];
 
 // Nav items carry both the file they live in on disk and the URL the site
 // actually serves it at. Cloudflare Pages serves extensionless URLs and
@@ -50,6 +50,21 @@ const publicLicense = abbr => {
   if (!l) throw new Error(`No public licence for ${abbr}`);
   return l;
 };
+
+// Availability: one switch (availability.accepting_new_clients) picks the
+// 'open' or 'closed' set of wording, and every <!--@c:avail_KEY--> marker on
+// the site renders from it. The two sets must carry the same keys, or a flip
+// of the switch would leave a marker with nothing to render.
+const AVAIL = (() => {
+  const a = C.availability;
+  const open = Object.keys(a.open).sort().join(',');
+  const closed = Object.keys(a.closed).sort().join(',');
+  if (open !== closed) {
+    throw new Error(`availability.open and availability.closed have different keys:\n  open:   ${open}\n  closed: ${closed}`);
+  }
+  const set = a.accepting_new_clients ? a.open : a.closed;
+  return Object.fromEntries(Object.entries(set).map(([k, v]) => [`avail_${k}`, v]));
+})();
 
 // "(412) 444-8753" -> "+14124448753", for tel: links.
 const PHONE_TEL = '+1' + C.contact.phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
@@ -103,6 +118,8 @@ const INLINE = {
   insurance_status_body: C.taglines.insurance_status.replace(/^Insurance:\s*/, '').replace(/^./, c => c.toUpperCase()),
   niche_areas:        C.niche.areas_sentence,
   approaches:         C.niche.approaches_sentence,
+  approaches_short:   C.niche.approaches_short,
+  ...AVAIL,
   crisis_line:        '988', // just the digits (used inside tel: link and prose)
   licenses_string:    (() => {
                         const parts = PUBLIC_LICENSES.map(l=>`${l.state} (${l.profession} ${l.number})`);
@@ -257,19 +274,64 @@ function replaceAttributeValues(html) {
     { from: /"price":\s*"[1-9]\d+"/g, to: () => `"price": "${FEE_50}"` },
     // 3) og:description on fees.html: "...a flat $nnn session rate..."
     { from: /flat\s+\$\d+\s+session\s+rate/g, to: () => `flat $${FEE_50} session rate` },
-    // 3b) The cost estimator's session fee on fees.html. It lives in a data
-    //     attribute because estimator.js needs it as a number, and because an
-    //     HTML comment marker cannot appear inside an attribute value. Without
-    //     this rule the estimator would keep quoting the old fee after a
-    //     change to practice_constants.json, which is worse than the page
-    //     merely looking stale: it would be telling people the wrong money.
-    { from: /data-session-fee="\d+"/g, to: () => `data-session-fee="${FEE_50}"` },
     // 4) FAQPage answer-text on faq.html:
     //    "...A standard 50-minute individual session is $nnn..."
     { from: /(\d+-minute\s+individual\s+session\s+is\s+)\$\d+/g, to: (_m, prefix) => `${prefix}$${FEE_50}` },
   ];
   let out = html;
   for (const r of rules) out = out.replace(r.from, r.to);
+  return out;
+}
+
+// FAQPage structured data ------------------------------------------------
+//
+// The FAQPage JSON-LD in faq.html repeats every answer, and a <script> body
+// cannot hold the inline markers, so it used to be edited by hand and drifted
+// from the visible answers whenever a constant changed. Now each JSON-LD
+// answer is copied from the visible <details> answer with the same question:
+// tags and markers stripped, entities decoded, whitespace collapsed. A
+// question in one place but not the other fails the build.
+function htmlToText(fragment) {
+  return fragment
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&rsquo;/g, '\u2019').replace(/&lsquo;/g, '\u2018')
+    .replace(/&ldquo;/g, '\u201C').replace(/&rdquo;/g, '\u201D').replace(/&mdash;/g, '\u2014')
+    .replace(/&ndash;/g, '\u2013').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ').trim();
+}
+
+function visibleFaqAnswers(html) {
+  const out = new Map();
+  const re = /<details[^>]*>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g;
+  let m;
+  while ((m = re.exec(html))) out.set(htmlToText(m[1]), htmlToText(m[2]));
+  return out;
+}
+
+function syncFaqJsonLd(html, filename) {
+  if (!html.includes('"@type": "FAQPage"')) return html;
+  const visible = visibleFaqAnswers(html);
+  const seen = new Set();
+  const out = html.replace(
+    /("name": )("(?:[^"\\]|\\.)*")(,\s*"acceptedAnswer": \{\s*"@type": "Answer",\s*"text": )("(?:[^"\\]|\\.)*")/g,
+    (_m, pre, nameJson, mid, _oldText) => {
+      const q = JSON.parse(nameJson);
+      seen.add(q);
+      if (!visible.has(q)) {
+        console.error(`  ✗ ${filename}: FAQPage question has no visible answer: ${q}`);
+        process.exitCode = 1;
+        return _m;
+      }
+      return `${pre}${nameJson}${mid}${JSON.stringify(visible.get(q))}`;
+    });
+  for (const q of visible.keys()) {
+    if (!seen.has(q)) {
+      console.error(`  ✗ ${filename}: visible question missing from FAQPage JSON-LD: ${q}`);
+      process.exitCode = 1;
+    }
+  }
   return out;
 }
 
@@ -297,7 +359,8 @@ function buildPage(filename) {
   }
 
   // 2. attribute-value replacements (for places HTML comments aren't allowed)
-  const afterAttrs = replaceAttributeValues(afterInline);
+  // 2b. FAQPage JSON-LD answers copied from the visible answers
+  const afterAttrs = syncFaqJsonLd(replaceAttributeValues(afterInline), filename);
 
   // 3. nav block
   const { out: afterNav, touched: navTouched } = replaceBlock(afterAttrs, 'nav', buildNav(filename));

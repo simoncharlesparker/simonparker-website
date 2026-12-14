@@ -54,10 +54,8 @@ EXPECTED = [
     WEB / "faq.html",
     WEB / "contact.html",
     WEB / "privacy.html",
-    WEB / "thank-you.html",
     WEB / "styles.css",
     WEB / "site.js",
-    WEB / "estimator.js",
     WEB / "README.md",
     WEB / "favicon.svg",
     WEB / "robots.txt",
@@ -86,7 +84,7 @@ for p in EXPECTED:
 
 # --- 2. HTML content + link graph ---
 section("Website content")
-PAGES = ["index.html", "about.html", "approach.html", "fees.html", "for-teams.html", "faq.html", "contact.html", "privacy.html", "thank-you.html"]
+PAGES = ["index.html", "about.html", "approach.html", "fees.html", "for-teams.html", "faq.html", "contact.html", "privacy.html"]
 MUST_ALL = [
     ("styles.css",          "links stylesheet"),
     ("Simon Parker Therapy","practice name"),
@@ -106,7 +104,7 @@ PAGE_SPECIFIC = {
                       "credibility", "path-tile",
                       "Deciding whether to reach out",
                       "Who I work with",
-                      "CBT (Cognitive Behavioural Counselling), IPT, and psychodynamic therapy",
+                      PC.C["niche"]["approaches_sentence"],
                       "MSW, University of Southern California",
                       "ProfessionalService"],
     "about.html":    ["British therapist", "VA", "psychodynamic therapy",
@@ -115,16 +113,16 @@ PAGE_SPECIFIC = {
     "approach.html": ["Beckian", "REBT", "Interpersonal Psychotherapy", "IPT",
                       "Cognitive Behavioural Counselling", "Psychodynamic therapy",
                       "Trauma-related problems",
-                      "Beck and Ellis", "Weissman", "Why I do this", "fifteen years"],
-    "fees.html":     ["$185", "Good Faith Estimate", "out-of-network",
-                      "What's included", "Sliding scale",
-                      "HSA and FSA", "CPT code 90834",
-                      # The out-of-network cost estimator and the script that
-                      # drives it. The `hidden` attribute is asserted too: it
-                      # is what keeps the section from rendering as a dead
-                      # form when scripting is unavailable, and it is an easy
-                      # thing to delete by accident while editing the markup.
-                      'id="estimator"', "estimator.js", "hidden"],
+                      "Beck and Ellis", "Weissman", "Why I do this", "fifteen years",
+                      "The REBT part"],
+    # Insurance-only from 14 Dec 2026, with self-pay on request. The Good
+    # Faith Estimate notice must stay prominent on the fees page
+    # (No Surprises Act, 45 CFR 149.610), so its key lines are asserted.
+    "fees.html":     ["$185", "Your right to a Good Faith Estimate",
+                      "No Surprises Act", "at least $400 more",
+                      "www.cms.gov/nosurprises", "1-800-985-3059",
+                      "Self-pay is available on request.",
+                      "What's included", "HSA and FSA"],
     "for-teams.html":["Thinking Clearly Under Pressure", "$3,500", "$6,500", "$9,500",
                       "Fire, EMS", "Hospitals", "Trading floors", "Law firms",
                       "Trower, Jones, and Dryden (3rd ed., Sage, 2015)", "not positive thinking",
@@ -133,33 +131,14 @@ PAGE_SPECIFIC = {
                       "fifteen years", "I'm British",
                       "by exception",
                       "First-cohort pricing"],
-    "faq.html":      ["988", "out-of-network", "Beckian CBT", "IPT", "psychodynamic",
-                      "FAQPage"],
-    "contact.html":  ["consultation", "info@simonparker.com",
-                      "direct-contact",
-                      # Web3Forms wiring
-                      "api.web3forms.com/submit",
-                      'name="access_key"',
-                      'name="botcheck"',
-                      'name="name"',
-                      'name="email"',
-                      'name="state"',
-                      'name="message"',
-                      'name="contact_method"',
-                      # The form's post-submit redirect. Extensionless,
-                      # because Cloudflare 307s /thank-you.html to
-                      # /thank-you and a redirect hop here would land on
-                      # the confirmation page one step later than needed.
-                      "https://simonparker.com/thank-you",
-                      # The in-page link to the privacy policy. A link target,
-                      # so extensionless like the rest of the site's internal
-                      # links; spelled as the whole href so that the prose
-                      # phrase "privacy policy" cannot satisfy it.
-                      'href="privacy"'],
-    "privacy.html":  ["Privacy Policy", "HIPAA",
+    "faq.html":      ["988", "Self-pay is available on request", "Beckian CBT", "IPT",
+                      "psychodynamic", "FAQPage"],
+    # No contact form since 14 Dec 2026 (Web3Forms had no BAA): email and
+    # phone only, until a SimplePractice widget replaces it. See 8g below.
+    "contact.html":  ["info@simonparker.com", "direct-contact",
+                      'href="mailto:info@simonparker.com', 'href="tel:+1'],
+    "privacy.html":  ["Privacy Policy", "HIPAA", "no contact form",
                       "info@simonparker.com"],
-    "thank-you.html":["noindex", "I've got it",
-                      "info@simonparker.com", "988"],
 }
 # The link graph is checked on one more page than PAGES: 404.html. It is
 # deliberately standalone — not in build_website.js's PAGES list, and with
@@ -463,6 +442,11 @@ try:
     # renders it under an existing Insurance label (insurance_status_body).
     _insurance_body = re.sub(r"^Insurance:\s*", "", _insurance_status)
     _insurance_body = _insurance_body[:1].upper() + _insurance_body[1:]
+    # The availability switch: the wording set the site should be showing,
+    # and the other set, which should be nowhere on it.
+    _a = PC.C["availability"]
+    _avail = _a["open"] if _a["accepting_new_clients"] else _a["closed"]
+    _avail_other = _a["closed"] if _a["accepting_new_clients"] else _a["open"]
     ok("practice_constants.py loaded cleanly")
 except Exception as e:
     fail(f"practice_constants.py failed to load: {e}")
@@ -474,19 +458,26 @@ if _legal is not None:
     # Each row: (filename, [(value, label), ...])
     WEB_EXPECT = {
         "index.html":   [(_legal, "legal_entity"),
-                         (_city, "office city")],
+                         (_city, "office city"),
+                         (_insurance_body, "insurance status"),
+                         (_avail["status"], "availability status"),
+                         (_avail["cta_button"], "availability CTA")],
         "about.html":   [(_lic_pa, "PA licence #"),
                          (_lic_ca, "CA licence #"),
                          (_npi, "NPI"),
                          (_cbc_attr, "CBC attribution"),
                          (_ipt_attr, "IPT attribution")],
         "approach.html":[(_cbc_attr, "CBC attribution"),
-                         (_ipt_attr, "IPT attribution")],
+                         (_ipt_attr, "IPT attribution"),
+                         (_insurance_body, "insurance status"),
+                         (_avail["status"], "availability status")],
         "faq.html":     [(_lic_pa, "PA licence #"),
                          (_lic_ca, "CA licence #"),
-                         (_insurance_body, "insurance status")],
+                         (_insurance_body, "insurance status"),
+                         (_avail["status"], "availability status")],
         "fees.html":    [(_fee50, "50-min fee"),
-                         (_insurance_status, "insurance status")],
+                         (_insurance_status, "insurance status"),
+                         (_avail["status"], "availability status")],
         # No page asserts an opening date any more: commit 86f4468 retired
         # the "In-person in Pittsburgh from summer 2026" line sitewide, and
         # this check went on demanding it, which is why it failed for weeks.
@@ -495,24 +486,49 @@ if _legal is not None:
         # details list.
         "contact.html": [(_email, "email"),
                          (_phone, "phone"),
-                         (_city, "office city")],
+                         (_city, "office city"),
+                         (_avail["contact_intro"], "availability intro"),
+                         (_avail["status"], "availability status")],
     }
-    # 8b-i. The cost estimator quotes money, so its session fee gets an
-    # equality check rather than a substring search. data-session-fee is
-    # rewritten by build_website.js from practice_constants.json; if that
-    # rule is ever dropped, the estimator would go on telling people what
-    # their therapy costs using a fee that no longer exists. A stale figure
-    # in body copy is untidy; a stale figure in a calculator is misleading.
-    _fees_txt = (WEB / "fees.html").read_text(encoding="utf-8")
-    _m = re.search(r'data-session-fee="(\d+)"', _fees_txt)
-    _expected_fee = str(PC.C["fees"]["session_50min_price_usd"])
-    if not _m:
-        fail("fees.html: the estimator has no data-session-fee attribute")
-    elif _m.group(1) != _expected_fee:
-        fail(f"fees.html: estimator data-session-fee is {_m.group(1)}, but "
-             f"practice_constants.json says {_expected_fee} — rebuild")
+    # 8b-i. The availability switch (availability.accepting_new_clients).
+    # The two wording sets must have the same keys, and no line from the set
+    # that is switched off may be left anywhere on the site: that is how a
+    # "Book a free 15-minute call" button would survive a switch to closed.
+    # Lines under four words ("Get in touch", which is also the nav label)
+    # are too generic to search for; the positive checks above cover them.
+    if sorted(_a["open"]) != sorted(_a["closed"]):
+        fail("practice_constants.json: availability.open and .closed have different keys")
     else:
-        ok(f"fees.html: estimator session fee matches the SSOT (${_expected_fee})")
+        ok("availability: open and closed wording sets have the same keys")
+    for page in LINK_CHECKED:
+        txt = (WEB / page).read_text(encoding="utf-8")
+        for key, other in _avail_other.items():
+            if (other != _avail[key] and other not in _avail.values()
+                    and len(other.split()) >= 4 and other in txt):
+                fail(f"website/{page}: shows '{other}' (availability.{key}), but "
+                     f"accepting_new_clients is {_a['accepting_new_clients']} — rebuild")
+    ok("availability: no wording from the switched-off set on any page")
+
+    # 8b-ii. The FAQPage JSON-LD answers must match the visible answers
+    # (build_website.js copies them across on every build).
+    import html as _html
+    import json as _json_faq
+    _faq = (WEB / "faq.html").read_text(encoding="utf-8")
+    def _txt(fragment):
+        fragment = re.sub(r"<!--[\s\S]*?-->", "", fragment)
+        fragment = re.sub(r"<[^>]+>", "", fragment)
+        return re.sub(r"\s+", " ", _html.unescape(fragment)).strip()
+    _visible = {_txt(q): _txt(a) for q, a in re.findall(
+        r"<details[^>]*>\s*<summary>([\s\S]*?)</summary>([\s\S]*?)</details>", _faq)}
+    _ld = _json_faq.loads(re.search(r'<script type="application/ld\+json">([\s\S]*?)</script>', _faq).group(1))
+    _faqpage = next(n for n in _ld["@graph"] if n["@type"] == "FAQPage")
+    _structured = {q["name"]: q["acceptedAnswer"]["text"] for q in _faqpage["mainEntity"]}
+    if _structured == _visible:
+        ok(f"faq.html: FAQPage JSON-LD matches the {len(_visible)} visible answers")
+    else:
+        for q in sorted(set(_structured) | set(_visible)):
+            if _structured.get(q) != _visible.get(q):
+                fail(f"faq.html: FAQPage JSON-LD and visible answer differ for '{q}' — rebuild")
 
     for page, items in WEB_EXPECT.items():
         txt = (WEB / page).read_text(encoding="utf-8")
@@ -557,6 +573,17 @@ if _legal is not None:
                        "dropout", "trained in exposure", "active-duty"):
             _must_not_contain(txt, needle, f"website/{page} [retired positioning]")
 
+    # 8c-ii-b. Insurance-only from 14 Dec 2026, with self-pay on request: the
+    # out-of-network, superbill, private-pay and sliding-scale wording and the
+    # out-of-network cost estimator are retired from every public page.
+    for page in LINK_CHECKED:
+        txt = (WEB / page).read_text(encoding="utf-8")
+        for needle in ("out-of-network", "Out-of-network", "out of network",
+                       "superbill", "Superbill", "Sliding scale", "sliding scale",
+                       "reduced-fee", "Private pay", "private pay", "paying privately",
+                       "Paying privately", "estimator"):
+            _must_not_contain(txt, needle, f"website/{page} [retired insurance wording]")
+
     # 8c-iii. The VA is named exactly once on the public site, in the About
     # bio, as one biographical detail (5 CFR 2635.702(b)). Not in titles,
     # descriptions, taglines, the credentials strip or structured data.
@@ -580,7 +607,6 @@ if _legal is not None:
             (_legal, "legal_entity"),
             (_npi, "NPI"),
             (_lic_pa, "PA licence #"),
-            (_lic_tx, "TX licence #"),
             (_lic_ca, "CA licence #"),
             (_cbc_attr, "CBC attribution"),
             (_ipt_attr, "IPT attribution"),
@@ -601,7 +627,6 @@ if _legal is not None:
             (_legal, "legal_entity"),
             (_npi, "NPI"),
             (_lic_pa, "PA licence #"),
-            (_lic_tx, "TX licence #"),
             (_lic_ca, "CA licence #"),
             (_fee50, "50-min fee"),
         ],
@@ -661,10 +686,68 @@ if _legal is not None:
         _must_contain(body, _legal, f"clinical_forms/{fname} [legal_entity]")
         _must_contain(body, _npi, f"clinical_forms/{fname} [NPI]")
         if fname in CLIN_WITH_LICENCES:
-            for num, abbr in ((_lic_pa, "PA"), (_lic_tx, "TX"), (_lic_ca, "CA")):
+            for num, abbr in ((_lic_pa, "PA"), (_lic_ca, "CA")):
                 _must_contain(body, num, f"clinical_forms/{fname} [{abbr} licence #]")
         if fname in CLIN_WITH_CONTACT:
             _must_contain(body, _email, f"clinical_forms/{fname} [email]")
+
+    # 8e-ii. Decisions of 14 Dec 2026 in the generated documents (Master
+    # Tracker row 46). Every document comes from build_docs.js or
+    # build_clinical_forms.js; Informed_Consent.tracked.docx is an old,
+    # hand-made draft that no builder writes, so it is not checked here.
+    _generated = [COMP / f for f in COMP_MUST] + [CLIN / f for f in CLIN_ALL]
+    _bodies = {f: _docx_text(f) for f in _generated if f.exists()}
+    _rel = lambda f: f.relative_to(ROOT)
+    # (a) No Texas licence on any document (no Texas clients; lapses 31 Dec 2026).
+    for f, body in _bodies.items():
+        for lic in [l for l in PC.C["licenses"] if l.get("show_on_documents") is False]:
+            _must_not_contain(body, lic["number"], f"{_rel(f)} [hidden {lic['abbr']} licence #]")
+            _must_not_contain(body, lic["state"], f"{_rel(f)} [hidden {lic['abbr']} licence state]")
+    # (b) Telehealth-only, and the do-not-visit address (office sublease
+    # addendum): required in the intake and consent materials. The address
+    # comes from the gitignored private constants file.
+    _addr = (PC.PRIVATE or {}).get("business_address")
+    if not _addr:
+        fail("tools/practice_constants.private.json is missing business_address "
+             "(needed to check the do-not-visit wording)")
+    for name in ("Informed_Consent.docx", "Telehealth_Consent.docx", "Intake_Questionnaire.docx"):
+        f = (COMP if (COMP / name) in _bodies else CLIN) / name
+        body = _bodies.get(f, "")
+        _must_contain(body, "telehealth only", f"{_rel(f)} [telehealth-only]")
+        _must_contain(body, "does not offer in-person sessions", f"{_rel(f)} [no in-person]")
+        if _addr:
+            _must_contain(body, f"Please do not come to the Practice's business address ({_addr})",
+                          f"{_rel(f)} [do-not-visit address]")
+    # (c) Insurance-only wording; the out-of-network-only wording is retired.
+    for f, body in _bodies.items():
+        for needle in ("out-of-network provider", "does not bill insurance directly",
+                       "do not bill insurance directly", "out-of-network for insurance",
+                       "out-of-network superbills", "out-of-network psychotherapy",
+                       "particular experience with veterans", "in-person at",
+                       "POS 11", "Office (in-person)"):
+            _must_not_contain(body, needle, f"{_rel(f)} [retired wording]")
+    for name in ("Informed_Consent.docx", "Telehealth_Consent.docx", "Intake_Questionnaire.docx"):
+        f = (COMP if (COMP / name) in _bodies else CLIN) / name
+        _must_contain(_bodies.get(f, ""), "bills your plan directly", f"{_rel(f)} [insurance-only]")
+        _must_contain(_bodies.get(f, ""), "Self-pay is available on request", f"{_rel(f)} [self-pay on request]")
+    # (d) Psychodynamic therapy wherever the frameworks are listed.
+    for f in (COMP / "Informed_Consent.docx", CLIN / "Treatment_Plan_Template.docx",
+              CLIN / "Progress_Note_Template.docx"):
+        _must_contain(_bodies.get(f, "").lower(), "psychodynamic", f"{_rel(f)} [psychodynamic]")
+
+    # (e) Good Faith Estimate fees come only from practice_constants.json:
+    # the 50-minute session's code at the session fee, no family-therapy
+    # codes, no hard-coded figures. Codes with no fee set are a to-do for
+    # Simon, so they show as a warning rather than a failure.
+    _gfe = _bodies.get(COMP / "Good_Faith_Estimate.docx", "")
+    _fees = PC.C["fees"]
+    _must_contain(_gfe, PC.C["cpt_codes"][_fees["session_50min_cpt"]], "compliance/Good_Faith_Estimate.docx [session CPT]")
+    for needle in ("$140", "$180") + tuple(PC.C["cpt_codes"][k] for k in _fees["gfe_excluded_cpt"]):
+        _must_not_contain(_gfe, needle, "compliance/Good_Faith_Estimate.docx [retired fee row]")
+    _unpriced = [f"{v} ({k})" for k, v in PC.C["cpt_codes"].items()
+                 if k not in _fees["gfe_excluded_cpt"] and k != _fees["session_50min_cpt"]]
+    if _unpriced:
+        warn("Good_Faith_Estimate: no fee set, so not listed: " + ", ".join(_unpriced))
 
     # 8f. Voice guide contains the locked verbatim paragraph
     voice_txt = (ROOT / "Practice_Voice_and_Bio.md").read_text(encoding="utf-8")
@@ -695,7 +778,7 @@ if _legal is not None:
             ("Strict-Transport-Security",      "HSTS header"),
             ("X-Frame-Options: DENY",          "X-Frame-Options: DENY"),
             ("Content-Security-Policy",        "CSP header"),
-            ("api.web3forms.com",              "CSP allows Web3Forms"),
+            ("form-action 'none'",             "CSP allows no form submissions"),
             ("fonts.googleapis.com",           "CSP allows Google Fonts CSS"),
             ("fonts.gstatic.com",              "CSP allows Google Fonts webfonts"),
             ("frame-ancestors 'none'",         "CSP frame-ancestors locked"),
@@ -704,6 +787,7 @@ if _legal is not None:
                 ok(f"website/_headers: {label}")
             else:
                 fail(f"website/_headers: missing {label}")
+        _must_not_contain(headers_txt, "web3forms", "website/_headers [Web3Forms removed from CSP]")
     else:
         fail("website/_headers missing (Cloudflare will not set security headers)")
 
@@ -740,16 +824,19 @@ if _legal is not None:
     else:
         ok("no netlify.toml (hosting is Cloudflare Workers)")
 
-    # 8g-pre-launch: Warn if the Web3Forms access key placeholder has not yet
-    # been replaced with a real key. Flagged as a warning (not a failure) so
-    # the site verifies cleanly while Simon is setting up the Web3Forms account,
-    # and so the TODO stays visible until he swaps it in.
-    contact_txt = (WEB / "contact.html").read_text(encoding="utf-8")
-    if "ACCESS_KEY_HERE" in contact_txt:
-        warn("contact.html: Web3Forms access_key is still the 'ACCESS_KEY_HERE' placeholder "
-             "— replace it with the key from web3forms.com before launch")
-    else:
-        ok("contact.html: Web3Forms access_key placeholder has been replaced")
+    # 8g-form. The Web3Forms contact form came off the site on 14 Dec 2026:
+    # Web3Forms signs no BAA, and the form asked "What brings you in?". No
+    # page may carry a form, a Web3Forms endpoint or an access key until a
+    # BAA-covered replacement (SimplePractice's widget) is deliberately added,
+    # at which point this check and the CSP form-action change together.
+    for page in LINK_CHECKED:
+        txt = (WEB / page).read_text(encoding="utf-8")
+        for needle in ("<form", "web3forms", "access_key"):
+            _must_not_contain(txt.lower(), needle, f"website/{page} [no contact form]")
+    for f in sorted(WEB.rglob("*")):
+        if f.is_file() and f.suffix in (".html", ".js", ".css", ".txt", ".xml", ".md", ""):
+            if "web3forms" in f.read_text(encoding="utf-8", errors="ignore").lower():
+                fail(f"{f.relative_to(ROOT)}: still mentions Web3Forms")
 
     # 8h. Markers are present in every website page (so future rebuilds work)
     for page in PAGES:

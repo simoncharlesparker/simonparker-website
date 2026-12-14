@@ -35,12 +35,13 @@
   #                                                 The beacon is the only external JS, it is
   #                                                 cookie-free, and it loads only once a token
   #                                                 is set in practice_constants.json.
-  #   connect-src 'self' api.web3forms.com          AJAX/fetch to Web3Forms for the contact form,
-  #     cloudflareinsights.com                      and where the analytics beacon POSTs its hit.
-  #   form-action 'self' api.web3forms.com          Submitting <form> to Web3Forms.
+  #   connect-src 'self' cloudflareinsights.com     Where the analytics beacon POSTs its hit.
+  #   form-action 'none'                            The site has no forms (the third-party contact
+  #                                                 form was removed on 14 Dec 2026: no BAA). If a
+  #                                                 form comes back, allow its endpoint here.
   #   frame-ancestors 'none'                        Not embeddable in iframes.
   #   base-uri 'self'                               Lock down <base href> hijacking.
-  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; connect-src 'self' https://api.web3forms.com https://cloudflareinsights.com; form-action 'self' https://api.web3forms.com; frame-ancestors 'none'; base-uri 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; form-action 'none'; frame-ancestors 'none'; base-uri 'self'; upgrade-insecure-requests
 
 # Cache static assets aggressively; HTML for a short time only (so edits
 # appear quickly after a deploy).
@@ -88,8 +89,6 @@
 /contact
   Cache-Control: public, max-age=300, must-revalidate
 /privacy
-  Cache-Control: public, max-age=300, must-revalidate
-/thank-you
   Cache-Control: public, max-age=300, must-revalidate
 
 # Kept only so the .html redirects are themselves cacheable. It does not,
