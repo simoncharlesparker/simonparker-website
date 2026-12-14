@@ -68,3 +68,6 @@ TX_Certificate_of_Conversion.docx
 # Wrangler (Cloudflare Workers) local state
 .wrangler
 .dev.vars*
+
+# Private practice constants (street address etc.), read by the document builders
+tools/practice_constants.private.json

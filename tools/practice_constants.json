@@ -28,7 +28,8 @@
       "profession": "LCSW",
       "number": "103592",
       "show_on_website": false,
-      "_note": "Lapses 31 Dec 2026. The practice is not taking Texas clients, so this licence is kept here for the records and the generated documents but hidden from the public website. build_website.js leaves out every licence with show_on_website set to false (footer, licence lists, state lists), and verify.py fails if a hidden licence turns up on a public page."
+      "show_on_documents": false,
+      "_note": "Lapses 31 Dec 2026. The practice has no Texas clients, so this licence is kept here for the records only. It is hidden from the public website (show_on_website: false: build_website.js leaves it out of the footer, licence lists and state lists) and, since 14 Dec 2026, from every generated document too (show_on_documents: false: practice_constants.js and .py drop it from `licenses`, so build_docs.js and build_clinical_forms.js never see it). verify.py fails if it turns up on a public page or in a generated document."
     },
     {
       "state": "California",
@@ -45,6 +46,7 @@
     "office_state": "Pennsylvania",
     "office_state_abbr": "PA",
     "office_open_from": "a date to be confirmed",
+    "_office_open_from_note": "Website only. The documents no longer use this: services are telehealth-only (see services below).",
     "website": "simonparker.com",
     "base_url": "https://simonparker.com"
   },
@@ -54,9 +56,12 @@
     "consultation_label": "Free 15-minute consultation",
     "session_50min_price_usd": 185,
     "session_50min_label": "50-minute individual session",
+    "session_50min_cpt": "individual_45min",
+    "_session_50min_cpt_note": "The cpt_codes key the 50-minute session is billed under (90834 covers 38-52 minutes). The Good Faith Estimate prices this code at session_50min_price_usd and lists no other code until it has a fee here. gfe_excluded_cpt lists codes never offered on the GFE.",
+    "gfe_excluded_cpt": ["family_with_patient", "family_without_patient"],
     "currency": "USD",
-    "out_of_network_only": true,
-    "sliding_scale_slots": 2
+    "self_pay_on_request": true,
+    "_doc": "Decided 14 Dec 2026: the practice is insurance-only, with self-pay available on request at the session rate. No sliding scale, no out-of-network superbills on the website. session_50min_price_usd is still the listed rate, the self-pay rate and the late-cancellation fee basis."
   },
   "training": {
     "_comment": "B2B training line: CBT/REBT skills for high-stress frontline teams. Page = website/for-teams.html. Nav label = 'For businesses'.",
@@ -88,13 +93,46 @@
     ],
     "scoping_call_minutes": 15
   },
+  "services": {
+    "_doc": "Decided 14 Dec 2026. The office sublease addendum (signed 14 Dec) allows no in-person sessions until a written amendment, and requires intake and consent materials to say services are telehealth-only and that clients must not come to the office address. That street address is NOT kept here, because this repository is public: it lives in the gitignored tools/practice_constants.private.json (key business_address), and build_docs.js / build_clinical_forms.js refuse to build without it. practice_constants.js exposes the finished sentences as telehealthOnlySentence and doNotVisitSentence.",
+    "telehealth_only": true
+  },
+  "availability": {
+    "_doc": "One switch for whether the practice is taking new clients. build_website.js renders every <!--@c:avail_KEY--> marker on the site from the 'open' or the 'closed' set below, depending on accepting_new_clients, so flipping it and rebuilding swaps every booking call to action and line of copy at once. The two sets must have the same keys; the build fails if they differ. Values are plain text (no HTML).",
+    "accepting_new_clients": false,
+    "open": {
+      "status": "Accepting new clients.",
+      "cta_button": "Book a free 15-minute call",
+      "cta_heading": "Start with a free 15-minute call.",
+      "cta_text": "It's the cleanest way to find out whether this is right for you, with no obligation on either side.",
+      "contact_intro": "Email or phone to request a free 15-minute consultation. I'll reply within two business days to find a time. There's no obligation to book. The consultation is to help us both decide whether to work together.",
+      "home_tile_eyebrow": "Ready for a conversation?",
+      "home_tile_heading": "A free 15-minute call.",
+      "home_tile_text": "A short, no-pressure call so we can both decide whether to book a first session. Most people know by the end of it.",
+      "faq_book": "I will reply within two business days to arrange a free 15-minute call. We use that call to decide whether to book an initial session. There is no pressure to continue.",
+      "faq_more": "If your question isn't here, say so on the consultation call and we'll cover it there. Or email ahead and I'll come to the call ready to answer."
+    },
+    "closed": {
+      "status": "Not yet accepting new clients.",
+      "cta_button": "Get in touch",
+      "cta_heading": "Not yet accepting new clients.",
+      "cta_text": "You're welcome to email or phone to ask about availability, and I'll reply within two business days.",
+      "contact_intro": "I'm not yet accepting new clients. You're welcome to email or phone to ask about availability, and I'll reply within two business days. When I'm taking new clients, everyone starts with a free 15-minute call to decide whether we're a good fit.",
+      "home_tile_eyebrow": "Have a question?",
+      "home_tile_heading": "Not yet accepting new clients.",
+      "home_tile_text": "You're welcome to email or phone to ask about availability. When I'm taking new clients, everyone starts with a free 15-minute call.",
+      "faq_book": "I'm not yet accepting new clients, but you're welcome to ask about availability. I will reply within two business days. When I'm taking new clients, everyone starts with a free 15-minute call, which we use to decide whether to book an initial session.",
+      "faq_more": "If your question isn't here, email or phone and I'll answer it."
+    }
+  },
   "niche": {
     "_doc": "Positioning as of 24 Nov 2026. Replaces the dual-track niche (professionals + veterans/first responders), which is retired. Simon is not a trauma specialist and is not to be presented as one: depression, anxiety and trauma-related problems are three equal areas, and nothing leads with trauma or PTSD. See PROJECT_README.md, 'Positioning and voice'.",
     "audience": "adults",
     "areas": ["depression", "anxiety", "trauma-related problems"],
     "areas_sentence": "depression, anxiety, and trauma-related problems",
-    "approaches_sentence": "CBT (Cognitive Behavioural Counselling), IPT, and psychodynamic therapy",
-    "summary": "Adults with depression, anxiety, and trauma-related problems. CBT, IPT, and psychodynamic therapy. Telehealth in Pennsylvania and California."
+    "approaches_sentence": "CBT (Cognitive Behavioural Counselling), REBT, IPT, and psychodynamic therapy",
+    "approaches_short": "CBT, REBT, IPT, and psychodynamic therapy",
+    "summary": "Adults with depression, anxiety, and trauma-related problems. CBT, REBT, IPT, and psychodynamic therapy. Telehealth in Pennsylvania and California."
   },
   "frameworks": {
     "cbc": {
@@ -124,9 +162,9 @@
   "taglines": {
     "hero_short": "Therapy for adults with depression, anxiety, and trauma-related problems.",
     "footer_tagline": "Therapy for adults with depression, anxiety, and trauma-related problems. Telehealth in Pennsylvania and California.",
-    "meta_description": "Therapy with Simon Parker, LCSW, for adults with depression, anxiety, and trauma-related problems. CBT, IPT, and psychodynamic therapy. Telehealth in Pennsylvania and California.",
-    "insurance_status": "Insurance: in-network status is in progress. Private pay is available now.",
-    "_insurance_status_note": "Public wording for insurance while panels are pending. Name no insurer here or on the site until a panel has actually approved, and never say or imply in-network status before then. This is the only entry: build_website.js renders it in full through the insurance_status marker, and without its leading 'Insurance: ' (insurance_status_body) where the page already labels it Insurance."
+    "meta_description": "Therapy with Simon Parker, LCSW, for adults with depression, anxiety, and trauma-related problems. CBT, REBT, IPT, and psychodynamic therapy. Telehealth in Pennsylvania and California.",
+    "insurance_status": "Insurance: joining insurance networks.",
+    "_insurance_status_note": "Public wording for insurance while panels are pending. Name no insurer here or on the site until a panel has actually approved, and never say or imply in-network status before then. This is the only entry: build_website.js renders it in full through the insurance_status marker, and without its leading 'Insurance: ' (insurance_status_body) where the page already labels it Insurance. Pages pair it with availability's status sentence (avail_status)."
   },
   "crisis": {
     "line_short": "If you are in crisis, call or text 988.",
@@ -134,7 +172,9 @@
     "veterans_note": "Veterans: press 1 after 988 for the Veterans Crisis Line."
   },
   "billing": {
+    "_doc": "Decided 14 Dec 2026: insurance-only, self-pay on request (fees.self_pay_on_request). accepts_insurance turns true once any panel is active.",
     "accepts_insurance": false,
+    "insurance_only": true,
     "can_provide_superbill": true,
     "payment_methods": [
       "Credit card",
@@ -147,7 +187,7 @@
     "good_faith_estimate_required": true
   },
   "insurance": {
-    "_doc": "Practice strategy: in-network with select PA commercial plans; out-of-network in TX, CA, and with all other PA plans. Update in_network_panels[STATE] when a panel actually approves. build_docs.js, build_clinical_forms.js and IC §4 read from these arrays so a single SSOT change propagates. build_website.js does NOT: the public site states insurance status through taglines.insurance_status (the insurance_status marker) plus hand-written prose on fees.html and faq.html (visible copy and FAQPage JSON-LD), and its fees-page cost estimator models out-of-network reimbursement only. Adding a panel here will update the documents and leave the website wrong. See HANDOVER.md, ‘When a panel actually approves’. Set billing.accepts_insurance to true once any panel is active. This repository is public: panels in progress and credentialing dates are tracked privately and must not be added here.",
+    "_doc": "Practice strategy (decided 14 Dec 2026): insurance-only, with self-pay on request. Update in_network_panels[STATE] when a panel actually approves. The documents name no insurer (practice_constants.js insuranceSentence: the practice bills your plan directly when it is in network with your plan); in_network_panels is for the records and the website update. build_website.js does NOT: the public site states insurance status through taglines.insurance_status plus prose on fees.html and faq.html (the FAQPage JSON-LD is now copied from the visible answers on every build). Adding a panel here updates the documents and leaves the website wording to change by hand. See HANDOVER.md, ‘When a panel actually approves’. Set billing.accepts_insurance to true once any panel is active. This repository is public: credentialing dates and application details are tracked privately and must not be added here.",
     "in_network_panels": {
       "PA": [],
       "TX": [],

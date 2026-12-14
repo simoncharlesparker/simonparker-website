@@ -19,12 +19,18 @@ const OUT = path.join(__dirname, '..', 'compliance');
 fs.mkdirSync(OUT, { recursive: true });
 
 // ---------- convenience values drawn from constants ----------
-const LICENSE_SENTENCE = C.licenses
-  .map(l => `${l.state} (${l.number})`)
-  .join(', ');
+const LICENSE_SENTENCE = C.andList(C.licenses.map(l => `${l.state} (${l.number})`));
 const PRIVACY_EMAIL = `privacy@${C.contact.website}`;
 const CBC_SENTENCE = `Beckian Cognitive Behavioral Therapy combined with Rational Emotive Behavior Therapy (following ${C.frameworks.cbc.attribution})`;
 const IPT_SENTENCE = `Interpersonal Psychotherapy (following ${C.frameworks.ipt.attribution})`;
+// No attribution until Simon supplies one (practice_constants.json); none is invented here.
+const PSY_SENTENCE = C.frameworks.psychodynamic.attribution
+  ? `${C.frameworks.psychodynamic.short} (following ${C.frameworks.psychodynamic.attribution})`
+  : C.frameworks.psychodynamic.short;
+// Telehealth-only (office sublease addendum, 14 Dec 2026). Throws if the
+// private constants file with the business address is missing.
+const TELEHEALTH_ONLY = C.telehealthOnlySentence;
+const DO_NOT_VISIT = C.doNotVisitSentence();
 const STATE_ABBRS = C.licenses.map(l => l.abbr).join(', ');
 const FEE_50 = `$${C.fees.session_50min_price_usd}`;
 
@@ -158,25 +164,26 @@ function consentChildren() {
     p(`This document describes the services ${C.identity.clinician_with_credentials} ("the Therapist") provides, your rights as a client, and the mutual expectations that shape our work together. Please read it in full, raise any questions, and sign below. Therapy begins only when consent is informed.`),
 
     h2('1. About the therapist'),
-    p(`${C.identity.clinician_with_credentials} — licensed clinical social worker in ${LICENSE_SENTENCE}. NPI ${C.registry.npi}. Trained in ${CBC_SENTENCE} and ${IPT_SENTENCE}.`),
+    p(`${C.identity.clinician_with_credentials} — licensed clinical social worker in ${LICENSE_SENTENCE}. NPI ${C.registry.npi}. Trained in ${CBC_SENTENCE}, ${IPT_SENTENCE}, and ${PSY_SENTENCE}.`),
 
     h2('2. Therapeutic services'),
-    p(`The Therapist provides outpatient psychotherapy to adults, primarily for anxiety, depression, PTSD, complex trauma, moral injury, burnout, and life transitions. Services are offered by telehealth (${STATE_ABBRS}) and, from ${C.contact.office_open_from}, in-person at the ${C.contact.office_city}, ${C.contact.office_state_abbr} office.`),
+    p(`The Therapist provides outpatient psychotherapy to ${C.niche.audience} with ${C.niche.areas_sentence}, using ${C.niche.approaches_short}.`),
+    p(`${TELEHEALTH_ONLY} ${DO_NOT_VISIT}`, { bold: true }),
     p('Therapy is a collaborative process. Benefits may include reduced distress, improved relationships, and new skills for managing difficulty. Risks may include the temporary resurfacing of difficult memories or emotions. Progress varies; the Therapist cannot guarantee a specific outcome.'),
 
     h2('3. Appointments, cancellation, and lateness'),
     bullet('Sessions are 50 minutes unless otherwise agreed.'),
-    bullet(`Please cancel or reschedule at least ${C.billing.late_cancel_hours} hours in advance; later cancellations and no-shows are billed at the full fee.`),
+    bullet(`Please cancel or reschedule at least ${C.billing.late_cancel_hours} hours in advance. ${C.missedSessionSentence}`),
     bullet('If the Therapist runs late, the remaining session time is honored; if the full length cannot be completed, a prorated credit applies.'),
 
     h2('4. Fees and payment'),
     bullet(`Individual session (50 min): ${FEE_50}. Initial 15-minute consultation: free.`),
+    bullet(`${C.insuranceSentence} ${C.costShareSentence}`),
     bullet('Payment is due at the time of service. A valid credit or debit card is kept on file via a HIPAA-compliant processor.'),
-    bullet('The Practice is out-of-network for insurance. A monthly superbill is provided on request for possible out-of-network reimbursement.'),
-    bullet('Under the federal No Surprises Act, a Good Faith Estimate of expected charges is provided in writing before the first session.'),
+    bullet(C.selfPaySentence),
 
     h2('5. Telehealth'),
-    p('Telehealth sessions are conducted via a HIPAA-compliant video platform. You are responsible for ensuring a private, stable connection on your end, and for being in a jurisdiction in which the Therapist is licensed. Telehealth is not appropriate for all presentations — the Therapist may recommend in-person care or a higher level of care if clinically indicated.'),
+    p('Telehealth sessions are conducted via a HIPAA-compliant video platform. You are responsible for ensuring a private, stable connection on your end, and for being in a jurisdiction in which the Therapist is licensed. Telehealth is not appropriate for all presentations. Because the Practice does not offer in-person sessions, the Therapist may recommend referral to a local in-person clinician or a higher level of care if clinically indicated.'),
 
     h2('6. Confidentiality'),
     p('Communications are confidential and protected by federal and state law, with the following exceptions:'),
@@ -233,7 +240,7 @@ function nppChildren() {
 
     h2('Uses and disclosures for treatment, payment, and operations'),
     bullet('Treatment: coordination with other providers you authorize, or in emergency situations.'),
-    bullet('Payment: sharing the minimum information necessary to secure payment (e.g., superbills you authorize).'),
+    bullet('Payment: sharing the minimum information necessary to secure payment (e.g., submitting claims to your health plan).'),
     bullet('Healthcare operations: quality improvement, case consultation with PHI de-identified where possible, legal and compliance review.'),
 
     h2('Uses and disclosures that require your written authorization'),
@@ -285,7 +292,7 @@ function gfeChildren() {
       ['Date of birth', '_______________________'],
       ['Date estimate provided', '_______________________'],
       ['Expected diagnosis/reason (if known)', '_________________________________________'],
-      ['Service location', `Telehealth / ${C.contact.office_city}, ${C.contact.office_state_abbr} office`],
+      ['Service location', 'Telehealth only (no in-person sessions)'],
     ].map(([a, b]) => new TableRow({ children: [
       new TableCell({
         borders: { top: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' }, bottom: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' }, left: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' }, right: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' } },
@@ -303,6 +310,23 @@ function gfeChildren() {
     ] })),
   });
 
+  // Fee rows come from practice_constants.json only: a code is listed when
+  // it has a fee there (today, just the 50-minute session's code). Codes with
+  // no fee are reported by the build, not priced here by guesswork; codes in
+  // fees.gfe_excluded_cpt (family therapy) are never listed.
+  const CPT_DESCRIPTIONS = {
+    diagnostic_eval: 'Psychiatric diagnostic evaluation (intake)',
+    individual_45min: 'Individual psychotherapy, 50-minute session (CPT 90834: 38–52 min)',
+    individual_60min: 'Individual psychotherapy, 60 minutes (53+ min)',
+    crisis_first_60min: 'Psychotherapy for crisis, first 60 minutes',
+    crisis_additional_30min: 'Psychotherapy for crisis, each additional 30 minutes',
+  };
+  const cptFee = key => key === C.fees.session_50min_cpt ? C.fees.session_50min_price_usd : null;
+  const gfeKeys = Object.keys(C.cpt_codes).filter(k => !C.fees.gfe_excluded_cpt.includes(k));
+  const unpriced = gfeKeys.filter(k => cptFee(k) === null);
+  if (unpriced.length) {
+    console.log(`  ! Good Faith Estimate: no fee set for ${unpriced.map(k => `${C.cpt_codes[k]} (${k})`).join(', ')}; not listed.`);
+  }
   const feeTable = new Table({
     width: { size: CONTENT_WIDTH, type: WidthType.DXA },
     columnWidths: [1800, 4560, 1200, 1800],
@@ -313,10 +337,12 @@ function gfeChildren() {
         { t: 'Qty', bold: true },
         { t: 'Fee per session', bold: true },
       ],
-      [{ t: C.cpt_codes.diagnostic_eval },    { t: 'Psychiatric diagnostic evaluation (intake, 50 min)' }, { t: '1' }, { t: FEE_50 }],
-      [{ t: C.cpt_codes.individual_60min },   { t: 'Psychotherapy, 60 minutes (50-min session)' },         { t: '—' }, { t: FEE_50 }],
-      [{ t: C.cpt_codes.individual_45min },   { t: 'Psychotherapy, 45 minutes' },                           { t: '—' }, { t: '$140' }],
-      [{ t: C.cpt_codes.family_with_patient },{ t: 'Family/couple therapy with client (50 min)' },         { t: '—' }, { t: '$180' }],
+      ...gfeKeys.filter(k => cptFee(k) !== null).map(k => [
+        { t: C.cpt_codes[k] },
+        { t: CPT_DESCRIPTIONS[k] || k },
+        { t: '—' },
+        { t: `$${cptFee(k)}` },
+      ]),
     ].map((row, rowIdx) => new TableRow({ children: row.map((c, i) => new TableCell({
       borders: { top: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' }, bottom: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' }, left: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' }, right: { style: BorderStyle.SINGLE, size: 4, color: 'CCCCCC' } },
       width: { size: [1800, 4560, 1200, 1800][i], type: WidthType.DXA },
@@ -328,7 +354,7 @@ function gfeChildren() {
 
   return [
     h1('Good Faith Estimate'),
-    p('Federal No Surprises Act — estimate of expected charges for out-of-network psychotherapy services.'),
+    p('Federal No Surprises Act — estimate of expected charges for psychotherapy services, for clients who are uninsured or are not using insurance (self-pay).'),
     p('Under the federal No Surprises Act (effective January 1, 2022), health care providers need to give clients who don\'t have insurance, or who are not using insurance, an estimate of the expected charges for medical items and services. This Good Faith Estimate is based on information known at the time it is created and is an estimate, not a contract. Actual charges may differ based on the services you actually receive.'),
 
     h2('Provider information'),
@@ -338,7 +364,7 @@ function gfeChildren() {
     bullet(`Taxonomy: ${C.registry.taxonomy_code} (${C.registry.taxonomy_label})`),
     bullet(`Licensure: ${LICENSE_SENTENCE}`),
     bullet(`Contact: ${C.contact.phone} · ${C.contact.email}`),
-    bullet(`Service location: telehealth (${STATE_ABBRS}) and, from ${C.contact.office_open_from}, in-person at ${C.contact.office_city}, ${C.contact.office_state_abbr}.`),
+    bullet(`Service location: ${TELEHEALTH_ONLY}`),
 
     h2('Client and session information'),
     gfeTable,
@@ -431,8 +457,8 @@ function riskChildren() {
 
     h2('3. Data flows (summary)'),
     bullet('Client intake: website contact form → encrypted email → SimplePractice (HIPAA-compliant).'),
-    bullet('Sessions: SimplePractice telehealth or in-person. Notes recorded in SimplePractice EHR.'),
-    bullet('Billing: SimplePractice; superbills generated and delivered via secure portal.'),
+    bullet('Sessions: SimplePractice telehealth only (no in-person sessions). Notes recorded in SimplePractice EHR.'),
+    bullet('Billing: SimplePractice; insurance claims, and statements for self-pay clients delivered via secure portal.'),
     bullet('Support: HIPAA-compliant platforms only. No PHI over SMS, personal email, or consumer chat apps.'),
 
     h2('4. Risk register'),
@@ -580,13 +606,14 @@ function telehealthChildren() {
     h1('Telehealth Informed Consent'),
     p(C.identity.legal_entity),
     p([
-      new TextRun({ text: 'Version 1.0 — effective ', bold: true }),
-      new TextRun('August 1, 2026. Reviewed annually.'),
+      new TextRun({ text: 'Version 1.1 — revised ', bold: true }),
+      new TextRun('December 14, 2026 (telehealth-only). Reviewed annually.'),
     ]),
     p(`This document describes how telehealth services are delivered by ${C.identity.legal_entity} and asks for your written consent before we begin. Read it alongside the Informed Consent for Psychotherapy and the Notice of Privacy Practices. Where this document and the Informed Consent for Psychotherapy address the same topic, both apply; the more specific requirement controls.`),
 
     h2('1. What telehealth is'),
     p('"Telehealth" means the delivery of health-related services through real-time, two-way audio and video technology, when you and I are in different physical locations. In this practice, telehealth is provided through a HIPAA-compliant video platform (currently SimplePractice) that you reach from a secure link sent to your client portal.'),
+    p(`${TELEHEALTH_ONLY} ${DO_NOT_VISIT}`, { bold: true }),
 
     h2('2. Provider, credentials, and licensure'),
     p('Telehealth services in this practice are provided by:'),
@@ -626,7 +653,7 @@ function telehealthChildren() {
     bullet('Reduced clinical information compared with in-person sessions (less body language, no shared physical space).'),
     bullet('Privacy risks if your environment is not secure (others overhearing, devices recording without your knowledge, account compromise on your end).'),
     bullet('A slower or less effective response to a behavioral emergency than in-person care would allow.'),
-    bullet('The possibility that telehealth turns out not to be clinically appropriate for your needs and that we need to transition to in-person care or refer to a local clinician.'),
+    bullet('The possibility that telehealth turns out not to be clinically appropriate for your needs. This practice does not offer in-person sessions, so in that case I will help you find a local in-person clinician.'),
 
     h2('8. When telehealth may not be appropriate'),
     p('Telehealth is generally not appropriate as the primary modality when:'),
@@ -661,13 +688,14 @@ function telehealthChildren() {
     bullet('Confirm next steps together and, if the session cannot reasonably be completed, reschedule at no charge.'),
 
     h2('12. Fees and billing for telehealth'),
-    p(`Telehealth sessions are billed at the same rates as in-person sessions (${FEE_50} per 50-minute session). Place of service codes 10 (telehealth provided in the patient's home) or 02 (telehealth other than the patient's home) are used on superbills. The practice does not bill insurance directly; out-of-network superbills are provided on request.`),
+    p(`All sessions in this practice are telehealth sessions. The listed rate is ${FEE_50} per 50-minute session. ${C.insuranceSentence} ${C.costShareSentence} Claims use place of service code 10 (telehealth provided in the patient's home) or 02 (telehealth other than the patient's home).`),
+    p(C.selfPaySentence),
 
     h2('13. Cancellation, no-show, and lateness'),
-    p(`The cancellation policy in the Informed Consent for Psychotherapy applies equally to telehealth: at least ${C.billing.late_cancel_hours} hours' notice is required to cancel or reschedule without charge. Later cancellations and no-shows are billed at the full session fee.`),
+    p(`The cancellation policy in the Informed Consent for Psychotherapy applies equally to telehealth: at least ${C.billing.late_cancel_hours} hours' notice is required to cancel or reschedule without charge. ${C.missedSessionSentence}`),
 
     h2('14. Right to withdraw consent'),
-    p('You may withdraw consent for telehealth at any time, in writing or verbally, without affecting your right to discuss in-person care or referral to a local clinician. Withdrawal applies to future sessions and does not change anything about care already provided.'),
+    p('You may withdraw consent for telehealth at any time, in writing or verbally. Because this practice offers telehealth only, withdrawing consent ends sessions with this practice; I will help you find a local in-person clinician. Withdrawal applies to future sessions and does not change anything about care already provided.'),
 
     h2('15. Acknowledgment'),
     p('By signing below, I acknowledge that:'),

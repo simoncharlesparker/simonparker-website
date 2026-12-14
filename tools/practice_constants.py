@@ -16,23 +16,33 @@ _JSON = Path(__file__).with_name("practice_constants.json")
 with open(_JSON, "r", encoding="utf-8") as _f:
     C = json.load(_f)
 
+# Private values (the office street address), gitignored because the
+# repository is public. None if the file is absent.
+_PRIVATE = Path(__file__).with_name("practice_constants.private.json")
+PRIVATE = json.loads(_PRIVATE.read_text(encoding="utf-8")) if _PRIVATE.exists() else None
+
+# C["licenses"] stays the full list (verify.py needs the Texas number to check
+# it is absent). DOC_LICENSES is what practice_constants.js hands the document
+# builders: every licence without show_on_documents: false.
+DOC_LICENSES = [l for l in C["licenses"] if l.get("show_on_documents") is not False]
+
 
 # --- Derived strings (match practice_constants.js) ----------------------
 
 def _license_line():
     return " · ".join(
-        f"{l['abbr']} {l['profession']} {l['number']}" for l in C["licenses"]
+        f"{l['abbr']} {l['profession']} {l['number']}" for l in DOC_LICENSES
     )
 
 
 def _license_lines():
-    return [f"{l['state']} {l['profession']} #{l['number']}" for l in C["licenses"]]
+    return [f"{l['state']} {l['profession']} #{l['number']}" for l in DOC_LICENSES]
 
 
 def _credentials_compact():
     return (
         f"{C['identity']['clinician_credentials']} · "
-        + ", ".join(f"{l['abbr']} {l['number']}" for l in C["licenses"])
+        + ", ".join(f"{l['abbr']} {l['number']}" for l in DOC_LICENSES)
     )
 
 

@@ -41,7 +41,11 @@ const FRAMEWORK_CHECKBOX_LINE =
   `(${C.frameworks.cbc.attribution.replace(/, and /g, ' / ').replace(/, /g, ' / ')})` +
   `    ☐ ${C.frameworks.ipt.name} ` +
   `(${C.frameworks.ipt.attribution.replace(/, and /g, ' / ').replace(/, /g, ' / ')})` +
+  `    ☐ ${C.frameworks.psychodynamic.name}` +
   '    ☐ Other: __________';
+// Telehealth-only (office sublease addendum, 14 Dec 2026). Throws if the
+// private constants file with the business address is missing.
+const TELEHEALTH_NOTICE = `${C.telehealthOnlySentence} ${C.doNotVisitSentence()}`;
 
 // ---------- shared layout ----------
 const PAGE = { width: 12240, height: 15840 };           // US Letter, DXA
@@ -198,7 +202,8 @@ async function write(name, doc) {
 function buildIntake() {
   const c = [];
   c.push(h1('Client Intake Questionnaire'));
-  c.push(p('Please complete this form before our first session. If a question does not apply, write N/A. If you would prefer to discuss something in person rather than write it down, write "in person" — that is a fine answer for any item.', { italics: true, after: 200 }));
+  c.push(p('Please complete this form before our first session. If a question does not apply, write N/A. If you would prefer to talk something through rather than write it down, write "discuss in session" — that is a fine answer for any item.', { italics: true }));
+  c.push(p(TELEHEALTH_NOTICE, { bold: true, after: 200 }));
 
   // ---- A. About you ----
   c.push(h2('A. About you'));
@@ -237,12 +242,23 @@ function buildIntake() {
   c.push(bTbl);
   c.push(spacer());
 
-  // ---- C. Referral and payment ----
-  c.push(h2('C. Referral and payment'));
+  // ---- C. Referral and insurance ----
+  c.push(h2('C. Referral and insurance'));
   c.push(fillLine('How did you hear about the practice?'));
   c.push(fillLine('Who, if anyone, referred you?'));
-  c.push(p('I am an out-of-network provider. I do not bill insurance directly. On request, I provide a monthly superbill you can submit to your insurer for possible reimbursement under your out-of-network mental-health benefits.', { italics: true }));
-  c.push(fillLine('Will you be requesting a monthly superbill?  (Yes / No / Decide later)'));
+  c.push(p(`${C.insuranceSentence} ${C.costShareSentence} ${C.selfPaySentence}`, { italics: true }));
+  const cTbl = new Table({
+    width: { size: CONTENT_WIDTH, type: WidthType.DXA },
+    columnWidths: [3000, 7080],
+    rows: [
+      labelRow('Insurance plan', 3000, 7080),
+      labelRow('Member ID', 3000, 7080),
+      labelRow('Group number', 3000, 7080),
+      labelRow('Policyholder name and date of birth (if not you)', 3000, 7080),
+      labelRow('Paying for yourself instead (self-pay)?  Yes / No', 3000, 7080),
+    ],
+  });
+  c.push(cTbl);
   c.push(spacer());
 
   // ---- D. What brings you here ----
@@ -319,14 +335,14 @@ function buildIntake() {
 
   // ---- J. Trauma ----
   c.push(h2('J. Trauma history'));
-  c.push(p('You do not need to write anything detailed here. A short note, or "discuss in person", is fine. If any of the items in section L apply, please flag them too.', { italics: true }));
+  c.push(p('You do not need to write anything detailed here. A short note, or "discuss in session", is fine. If any of the items in section L apply, please flag them too.', { italics: true }));
   c.push(fillLine('Significant difficult or traumatic experiences (childhood, adulthood, occupational)'));
   for (let i = 0; i < 4; i++) c.push(fillLine(''));
   c.push(spacer());
 
   // ---- K. Service / first responder ----
   c.push(h2('K. Military service or first responder background (optional)'));
-  c.push(p('Complete this section if it applies. The practice has particular experience with veterans, active-duty service members, and first responders, and this background context is useful — but only share what you are comfortable sharing.', { italics: true }));
+  c.push(p('Complete this section if it applies. This background can be useful context, but only share what you are comfortable sharing.', { italics: true }));
   const kTbl = new Table({
     width: { size: CONTENT_WIDTH, type: WidthType.DXA },
     columnWidths: [3500, 6580],
@@ -843,8 +859,8 @@ function buildProgressNote() {
       labelRow('Date of service', 3000, 7080),
       labelRow('Time in / out / total', 3000, 7080),
       labelRow('CPT code (90791 / 90834 / 90837 / 90847 / other)', 3000, 7080),
-      labelRow('Place of service (telehealth POS 10 / in-person POS 11)', 3000, 7080),
-      labelRow('Modality (video / phone / in-person)', 3000, 7080),
+      labelRow('Place of service (telehealth: POS 10 home / POS 02 other)', 3000, 7080),
+      labelRow('Modality (video / phone)', 3000, 7080),
       labelRow('Attendance (client / no-show / late cancel)', 3000, 7080),
       labelRow('Diagnoses addressed (ICD-10)', 3000, 7080),
     ],
@@ -858,7 +874,7 @@ function buildProgressNote() {
   c.push(spacer());
 
   c.push(h2('A — Assessment'));
-  c.push(p('Clinical formulation: themes, progress against treatment plan goals, framework alignment (Beckian CBT + REBT / IPT), barriers, hypotheses.', { italics: true }));
+  c.push(p('Clinical formulation: themes, progress against treatment plan goals, framework alignment (Beckian CBT + REBT / IPT / psychodynamic), barriers, hypotheses.', { italics: true }));
   for (let i = 0; i < 5; i++) c.push(fillLine(''));
   c.push(spacer());
 
@@ -913,8 +929,8 @@ function buildProgressNote() {
 // ===========================================================================
 function buildSuperbill() {
   const c = [];
-  c.push(h1('Superbill — Statement for Insurance Reimbursement'));
-  c.push(p('This statement documents services you have already paid for. Submit it to your insurance company for possible reimbursement under your out-of-network mental health benefits. The practice does not bill insurance directly.', { italics: true }));
+  c.push(h1('Superbill — Statement for Self-Pay Clients'));
+  c.push(p('This statement documents sessions you paid for yourself (self-pay). If the practice is in network with your plan, it bills your plan directly and you do not need this statement.', { italics: true }));
   c.push(spacer());
 
   // Provider block
@@ -928,7 +944,6 @@ function buildSuperbill() {
       new TableRow({ children: [ cell(3000, ['NPI'], { shade: 'F0F2F5', bold: true }), cell(7080, [C.registry.npi]) ]}),
       new TableRow({ children: [ cell(3000, ['Taxonomy'], { shade: 'F0F2F5', bold: true }), cell(7080, ['1041C0700X — Social Worker, Clinical']) ]}),
       new TableRow({ children: [ cell(3000, ['Pennsylvania licence'], { shade: 'F0F2F5', bold: true }), cell(7080, [`LCSW ${LIC.PA}`]) ]}),
-      new TableRow({ children: [ cell(3000, ['Texas licence'], { shade: 'F0F2F5', bold: true }), cell(7080, [`LCSW ${LIC.TX}`]) ]}),
       new TableRow({ children: [ cell(3000, ['California licence'], { shade: 'F0F2F5', bold: true }), cell(7080, [`LCSW ${LIC.CA}`]) ]}),
       new TableRow({ children: [ cell(3000, ['Federal Tax ID (EIN)'], { shade: 'F0F2F5', bold: true }), cell(7080, ['______________________']) ]}),
       new TableRow({ children: [ cell(3000, ['Practice address'], { shade: 'F0F2F5', bold: true }), cell(7080, ['______________________']) ]}),
@@ -995,15 +1010,14 @@ function buildSuperbill() {
   c.push(spacer());
 
   c.push(h3('Place of service codes'));
-  c.push(bullet('11 — Office (in-person)'));
   c.push(bullet('10 — Telehealth provided in patient’s home'));
   c.push(bullet('02 — Telehealth other than patient’s home'));
   c.push(spacer());
 
   c.push(h2('Notes for the client'));
-  c.push(p('I am an out-of-network provider. This statement is provided so you can seek possible reimbursement from your insurer under your out-of-network mental health benefits.'));
-  c.push(p('Reimbursement is not guaranteed and depends on your plan, your deductible, and your insurer’s definition of medical necessity. To check your coverage, call the member services number on the back of your insurance card and ask: (1) Do I have out-of-network mental health benefits? (2) What is my out-of-network deductible, and how much have I met? (3) What percentage of the allowed amount is reimbursed after the deductible? (4) Are there session limits or pre-authorisation requirements?'));
-  c.push(p('I do not file insurance claims on your behalf and I do not communicate with insurers about your treatment without a separate written authorisation.'));
+  c.push(p(`${C.insuranceSentence} This statement is for sessions you chose to pay for yourself.`));
+  c.push(p('If you submit it to an insurer the practice is not in network with, any reimbursement is up to that insurer and is not guaranteed. It depends on your plan, your deductible, and the insurer’s definition of medical necessity; the member services number on the back of your insurance card can tell you what your plan covers.'));
+  c.push(p('I do not communicate with an insurer about your treatment for self-pay sessions without a separate written authorisation.'));
   c.push(spacer(160));
 
   // Signature
