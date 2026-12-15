@@ -35,8 +35,8 @@ PROJECT_README.md
 Practice_Voice_and_Bio.md
 Simon_Parker_Therapy_Practice_Tracker.xlsx
 Security_Reminders.ics
-clinical_forms/
-compliance/
+/clinical_forms
+/compliance
 
 # Local helper docs (not part of the website)
 GitHub_Setup.md
