@@ -736,16 +736,27 @@ if _legal is not None:
         _must_contain(_bodies.get(f, "").lower(), "psychodynamic", f"{_rel(f)} [psychodynamic]")
 
     # (e) Good Faith Estimate fees come only from practice_constants.json:
-    # the 50-minute session's code at the session fee, no family-therapy
-    # codes, no hard-coded figures. Codes with no fee set are a to-do for
-    # Simon, so they show as a warning rather than a failure.
+    # the 50-minute session's code at the session fee, the others at their
+    # fees.cpt_fees_usd fee, no family-therapy codes, no hard-coded figures.
+    # Each fee is checked in its own code's row, because three codes share a
+    # fee. Codes with no fee set are a to-do for Simon, so they show as a
+    # warning rather than a failure.
     _gfe = _bodies.get(COMP / "Good_Faith_Estimate.docx", "")
     _fees = PC.C["fees"]
     _must_contain(_gfe, PC.C["cpt_codes"][_fees["session_50min_cpt"]], "compliance/Good_Faith_Estimate.docx [session CPT]")
     for needle in ("$140", "$180") + tuple(PC.C["cpt_codes"][k] for k in _fees["gfe_excluded_cpt"]):
         _must_not_contain(_gfe, needle, "compliance/Good_Faith_Estimate.docx [retired fee row]")
+    _gfe_fees = {_fees["session_50min_cpt"]: _fees["session_50min_price_usd"], **_fees["cpt_fees_usd"]}
+    for k, fee in _gfe_fees.items():
+        code = PC.C["cpt_codes"].get(k)
+        if code is None:
+            fail(f"practice_constants.json: fees.cpt_fees_usd key '{k}' is not in cpt_codes")
+            continue
+        _row = re.search(rf"{code}\b.*?\$\d+", _gfe)
+        _must_contain(_row.group(0) if _row else "", code, f"compliance/Good_Faith_Estimate.docx [{k} code]")
+        _must_contain((_row.group(0) if _row else "") + " ", f"${fee} ", f"compliance/Good_Faith_Estimate.docx [{code} fee]")
     _unpriced = [f"{v} ({k})" for k, v in PC.C["cpt_codes"].items()
-                 if k not in _fees["gfe_excluded_cpt"] and k != _fees["session_50min_cpt"]]
+                 if k not in _fees["gfe_excluded_cpt"] and k not in _gfe_fees]
     if _unpriced:
         warn("Good_Faith_Estimate: no fee set, so not listed: " + ", ".join(_unpriced))
 

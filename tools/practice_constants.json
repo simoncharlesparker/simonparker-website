@@ -59,6 +59,13 @@
     "session_50min_cpt": "individual_45min",
     "_session_50min_cpt_note": "The cpt_codes key the 50-minute session is billed under (90834 covers 38-52 minutes). The Good Faith Estimate prices this code at session_50min_price_usd and lists no other code until it has a fee here. gfe_excluded_cpt lists codes never offered on the GFE.",
     "gfe_excluded_cpt": ["family_with_patient", "family_without_patient"],
+    "cpt_fees_usd": {
+      "diagnostic_eval": 220,
+      "individual_60min": 220,
+      "crisis_first_60min": 220,
+      "crisis_additional_30min": 110
+    },
+    "_cpt_fees_note": "Self-pay fees for the GFE only (decided 15 Dec 2026): same rate per minute as the $185 50-minute session. Not shown on the website; self-pay stays on request.",
     "currency": "USD",
     "self_pay_on_request": true,
     "_doc": "Decided 14 Dec 2026: the practice is insurance-only, with self-pay available on request at the session rate. No sliding scale, no out-of-network superbills on the website. session_50min_price_usd is still the listed rate, the self-pay rate and the late-cancellation fee basis."

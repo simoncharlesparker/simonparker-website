@@ -311,7 +311,8 @@ function gfeChildren() {
   });
 
   // Fee rows come from practice_constants.json only: a code is listed when
-  // it has a fee there (today, just the 50-minute session's code). Codes with
+  // it has a fee there. The 50-minute session's code is priced by
+  // fees.session_50min_price_usd, the others by fees.cpt_fees_usd. Codes with
   // no fee are reported by the build, not priced here by guesswork; codes in
   // fees.gfe_excluded_cpt (family therapy) are never listed.
   const CPT_DESCRIPTIONS = {
@@ -321,7 +322,9 @@ function gfeChildren() {
     crisis_first_60min: 'Psychotherapy for crisis, first 60 minutes',
     crisis_additional_30min: 'Psychotherapy for crisis, each additional 30 minutes',
   };
-  const cptFee = key => key === C.fees.session_50min_cpt ? C.fees.session_50min_price_usd : null;
+  const cptFee = key => key === C.fees.session_50min_cpt
+    ? C.fees.session_50min_price_usd
+    : (C.fees.cpt_fees_usd[key] ?? null);
   const gfeKeys = Object.keys(C.cpt_codes).filter(k => !C.fees.gfe_excluded_cpt.includes(k));
   const unpriced = gfeKeys.filter(k => cptFee(k) === null);
   if (unpriced.length) {
