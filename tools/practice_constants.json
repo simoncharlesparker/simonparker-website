@@ -42,6 +42,13 @@
     "email": "info@simonparker.com",
     "phone": "(412) 444-8753",
     "phone_is_placeholder": false,
+    "hours": {
+      "_doc": "Phone hours, the only hours shown anywhere on the site. build_website.js renders them on the Contact page (hours and hours_note markers) and into the home page's openingHoursSpecification; verify.py fails if any public page shows other hours. Times are 24-hour, Eastern.",
+      "day": "Friday",
+      "opens": "09:00",
+      "closes": "17:00",
+      "outside_hours_note": "Calls outside these hours go to voicemail."
+    },
     "office_city": "Pittsburgh",
     "office_state": "Pennsylvania",
     "office_state_abbr": "PA",

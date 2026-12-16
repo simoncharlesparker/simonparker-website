@@ -69,6 +69,14 @@ const AVAIL = (() => {
 // "(412) 444-8753" -> "+14124448753", for tel: links.
 const PHONE_TEL = '+1' + C.contact.phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 
+// Phone hours: "Friday, 9am–5pm ET", from contact.hours.
+const clock = t => {
+  const [h, m] = t.split(':').map(Number);
+  return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`;
+};
+const HOURS = C.contact.hours;
+const HOURS_TEXT = `${HOURS.day}, ${clock(HOURS.opens)}–${clock(HOURS.closes)} ET`;
+
 // Map of KEY → current value, for <!--@c:KEY-->...<!--/@c--> replacements.
 // Keys are intentionally a small, explicit vocabulary.
 const INLINE = {
@@ -82,6 +90,8 @@ const INLINE = {
   phone:              C.contact.phone,
   email:              C.contact.email,
   email_mailto:       `mailto:${C.contact.email}`,
+  hours:              HOURS_TEXT,
+  hours_note:         HOURS.outside_hours_note,
   office_city:        C.contact.office_city,
   office_open_from:   C.contact.office_open_from,
   base_url:           C.contact.base_url,
@@ -249,6 +259,9 @@ function replaceAttributeValues(html) {
     // JSON-LD "telephone" values, which carry the number in +1-NNN-NNN-NNNN form.
     { from: /"telephone":\s*"\+1-\d{3}-\d{3}-\d{4}"/g,
       to: () => `"telephone": "${PHONE_TEL.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '+1-$1-$2-$3')}"` },
+    // JSON-LD opening hours on the home page, from contact.hours.
+    { from: /("@type": "OpeningHoursSpecification",\s*"dayOfWeek": \[)[^\]]*?(\s*\],\s*"opens": )"[^"]*"(,\s*"closes": )"[^"]*"/g,
+      to: (_m, a, b, c) => `${a}\n            "https://schema.org/${HOURS.day}"${b}"${HOURS.opens}"${c}"${HOURS.closes}"` },
     // Framework attributions can appear in <meta name="description">
     // (Attribution is Beck and Ellis, driven from practice_constants.json.
     //  "Trower, Jones, and Dryden" is NOT rewritten: it is the deliberate
