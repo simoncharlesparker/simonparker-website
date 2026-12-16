@@ -1001,7 +1001,7 @@ function buildSuperbill() {
   c.push(spacer());
 
   c.push(h3('Common CPT codes used by this practice'));
-  c.push(bullet('90791 — Diagnostic intake interview, no medical services (50–60 min)'));
+  c.push(bullet(`90791 — Diagnostic intake interview, no medical services (${C.fees.intake_minutes} min)`));
   c.push(bullet('90834 — Individual psychotherapy, 45 min (38–52 min)'));
   c.push(bullet('90837 — Individual psychotherapy, 60 min (53+ min)'));
   c.push(bullet('90847 — Family / couples psychotherapy with patient present, 50 min'));

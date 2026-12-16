@@ -54,11 +54,20 @@
     "consultation_minutes": 15,
     "consultation_price_usd": 0,
     "consultation_label": "Free 15-minute consultation",
+    "intake_minutes": 60,
+    "_intake_minutes_note": "Length of the first session (90791), decided 15 Dec 2026. Later sessions are 50 minutes. The intake fee is in cpt_fees_usd and appears on the Good Faith Estimate only, never on the website.",
     "session_50min_price_usd": 185,
     "session_50min_label": "50-minute individual session",
     "session_50min_cpt": "individual_45min",
     "_session_50min_cpt_note": "The cpt_codes key the 50-minute session is billed under (90834 covers 38-52 minutes). The Good Faith Estimate prices this code at session_50min_price_usd and lists no other code until it has a fee here. gfe_excluded_cpt lists codes never offered on the GFE.",
     "gfe_excluded_cpt": ["family_with_patient", "family_without_patient"],
+    "cpt_fees_usd": {
+      "diagnostic_eval": 220,
+      "individual_60min": 220,
+      "crisis_first_60min": 220,
+      "crisis_additional_30min": 110
+    },
+    "_cpt_fees_note": "Self-pay fees for the GFE only (decided 15 Dec 2026): same rate per minute as the $185 50-minute session. Not shown on the website; self-pay stays on request.",
     "currency": "USD",
     "self_pay_on_request": true,
     "_doc": "Decided 14 Dec 2026: the practice is insurance-only, with self-pay available on request at the session rate. No sliding scale, no out-of-network superbills on the website. session_50min_price_usd is still the listed rate, the self-pay rate and the late-cancellation fee basis."
