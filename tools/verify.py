@@ -584,6 +584,65 @@ if _legal is not None:
                        "Paying privately", "estimator"):
             _must_not_contain(txt, needle, f"website/{page} [retired insurance wording]")
 
+    # 8c-ii-c. Phone hours. The only hours on the site are contact.hours
+    # (Friday, 9am-5pm ET): on the Contact page and in the home page's
+    # structured data. Any other clock time, weekday range or list, or
+    # opening-hours markup on a public page fails.
+    _h = PC.C["contact"]["hours"]
+    def _clock(t):
+        hh, mm = map(int, t.split(":"))
+        return f"{hh % 12 or 12}{f':{mm:02d}' if mm else ''}{'am' if hh < 12 else 'pm'}"
+    _hours = f"{_h['day']}, {_clock(_h['opens'])}\u2013{_clock(_h['closes'])} ET"
+    _day = r"(?:Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat|Sun)(?:day|sday|nesday|rsday|urday)?s?"
+    _other_hours = re.compile(
+        rf"\b\d{{1,2}}(?::\d\d)?\s*(?:am|pm|a\.m\.?|p\.m\.?)(?![a-z])"       # any clock time
+        rf"|\b\d{{1,2}}:\d\d\b"                                             # 24-hour times
+        rf"|\b{_day}\s*(?:[-\u2013\u2014,/&]|to|through|thru|and|or)\s*{_day}\b"  # Mon-Thu, Mon and Wed
+        rf"|\bweek(?:day|end)s?\b", re.I)
+    def _spec_problems(node, path=""):
+        out = []
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k in ("openingHoursSpecification", "hoursAvailable", "specialOpeningHoursSpecification"):
+                    for spec in (v if isinstance(v, list) else [v]):
+                        days = spec.get("dayOfWeek") or []
+                        days = [d.rsplit("/", 1)[-1] for d in (days if isinstance(days, list) else [days])]
+                        got = (days, spec.get("opens"), spec.get("closes"))
+                        if got != ([_h["day"]], _h["opens"], _h["closes"]):
+                            out.append(f"{k}: {got}")
+                elif k == "openingHours":
+                    if v not in ("Fr 09:00-17:00", ["Fr 09:00-17:00"]):
+                        out.append(f"{k}: {v}")
+                else:
+                    out += _spec_problems(v)
+        elif isinstance(node, list):
+            for v in node:
+                out += _spec_problems(v)
+        return out
+    import html as _html
+    import json as _json_hours
+    _bad_hours = []
+    for page in LINK_CHECKED:
+        raw = (WEB / page).read_text(encoding="utf-8")
+        for block in re.findall(r'<script type="application/ld\+json">([\s\S]*?)</script>', raw):
+            _bad_hours += [f"website/{page} structured data, {x}" for x in _spec_problems(_json_hours.loads(block))]
+            # Prose inside the structured data (descriptions, FAQ answers).
+            _bad_hours += [f"website/{page} structured data: '{m.group(0)}'" for m in _other_hours.finditer(
+                re.sub(r'"(?:opens|closes|openingHours)":\s*"[^"]*"', "", block).replace(_hours, ""))]
+        body = re.sub(r"<!--[\s\S]*?-->|<(script|style)[\s\S]*?</\1>", "", raw)
+        # With tags (so attributes such as meta descriptions count), then without.
+        for txt in {_html.unescape(body), _html.unescape(re.sub(r"<[^>]+>", " ", body))}:
+            _bad_hours += [f"website/{page}: '{m.group(0)}'" for m in _other_hours.finditer(txt.replace(_hours, ""))]
+    for b in sorted(set(_bad_hours)):
+        fail(f"hours other than {_hours} on {b}")
+    if not _bad_hours:
+        ok(f"website: no hours other than {_hours} on any page or in structured data")
+    _contact = re.sub(r"<!--[\s\S]*?-->", "", (WEB / "contact.html").read_text(encoding="utf-8"))
+    _must_contain(_contact, f'Hours</span><span class="value">{_hours}<', "website/contact.html [hours]")
+    _must_contain(_contact, _h["outside_hours_note"], "website/contact.html [outside hours]")
+    _must_contain((WEB / "index.html").read_text(encoding="utf-8"), f'"https://schema.org/{_h["day"]}"',
+                  "website/index.html [opening hours]")
+
     # 8c-iii. The VA is named exactly once on the public site, in the About
     # bio, as one biographical detail (5 CFR 2635.702(b)). Not in titles,
     # descriptions, taglines, the credentials strip or structured data.
