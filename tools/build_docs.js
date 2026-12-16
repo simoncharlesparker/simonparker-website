@@ -459,7 +459,7 @@ function riskChildren() {
     p('Assets, data flows, and third-party vendors were inventoried. Potential threats and vulnerabilities were identified and rated on a Low / Medium / High scale for likelihood and impact. Existing controls were documented, and remediation items were added to the practice tracker.'),
 
     h2('3. Data flows (summary)'),
-    bullet(`Client intake: enquiries come by phone (${C.contact.phone}, Google Voice) or email (${C.contact.email}, Google Workspace under its BAA). No client information is held anywhere else until the EHR is set up (SimplePractice, BAA to be signed before the first client).`),
+    bullet(`Client intake: enquiries come by phone (${C.contact.phone}, Google Workspace Voice) or email (${C.contact.email}, Google Workspace), both under the Google Workspace BAA. No client information is held anywhere else until the EHR is set up (SimplePractice, BAA to be signed before the first client).`),
     bullet('Sessions: SimplePractice telehealth only (no in-person sessions). Notes recorded in SimplePractice EHR.'),
     bullet('Billing: SimplePractice; insurance claims, and statements for self-pay clients delivered via secure portal.'),
     bullet('Support: HIPAA-compliant platforms only. No PHI over SMS, personal email, or consumer chat apps.'),

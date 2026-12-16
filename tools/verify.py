@@ -825,10 +825,14 @@ if _legal is not None:
         fail(f"private text is in public source files: {', '.join(sorted(set(_leaks)))}")
     else:
         ok("public source files: no private address or open-item text")
-    # Privacy page: the Google Workspace claim covers email only.
+    # The practice line is Google Workspace Voice, under the Workspace BAA, so
+    # calls and voicemails are described the same way as email.
+    _must_contain(_bodies.get(_sra, ""), f"({_phone}, Google Workspace Voice)", f"{_rel(_sra)} [phone line]")
+    _must_contain(_bodies.get(_sra, ""), "both under the Google Workspace BAA", f"{_rel(_sra)} [phone line]")
     _priv = (WEB / "privacy.html").read_text(encoding="utf-8")
-    _must_contain(_priv, "Voicemails are stored with the practice's phone provider.", "website/privacy.html [voicemail]")
-    _must_not_contain(_priv, "Emails, voicemails", "website/privacy.html [voicemail]")
+    _must_contain(_priv, "Emails and voicemails are stored in the practice's Google Workspace account",
+                  "website/privacy.html [voicemail]")
+    _must_not_contain(_priv, "phone provider", "website/privacy.html [voicemail]")
     _first = re.compile(r"first session|initial session|intake|90791|getting oriented", re.I)
     _mins = re.compile(r"(\d+)(?:\s*[-\u2013]\s*(\d+))?[\s-]*min", re.I)
     _drift = []
