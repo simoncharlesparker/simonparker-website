@@ -130,7 +130,7 @@ const insuranceSentence =
 const costShareSentence =
   'You are responsible for any copay, coinsurance, or deductible your plan sets, due at the time of service.';
 const selfPaySentence =
-  `Self-pay is available on request at $${C.fees.session_50min_price_usd} per 50-minute session. If you pay for yourself, you receive a Good Faith Estimate in writing before the first session (federal No Surprises Act).`;
+  `Self-pay is available on request at $${C.fees.session_50min_price_usd} per 50-minute session. If you pay for yourself, you receive a Good Faith Estimate in writing before the first session (federal No Surprises Act). The first session is ${C.fees.intake_minutes} minutes; its fee is shown on your Good Faith Estimate.`;
 const missedSessionSentence =
   `Late cancellations (less than ${C.billing.late_cancel_hours} hours' notice) and missed sessions are charged to you at $${C.billing.late_cancel_fee_usd}. Insurers do not pay for missed sessions.`;
 

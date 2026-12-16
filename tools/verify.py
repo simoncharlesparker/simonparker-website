@@ -785,6 +785,50 @@ if _legal is not None:
                   "compliance/Informed_Consent.docx [first session length]")
     _must_contain(_bodies.get(CLIN / "Superbill_Template.docx", ""), f"no medical services ({_intake} min)",
                   "clinical_forms/Superbill_Template.docx [90791 length]")
+    # Self-pay is quoted at the 50-minute rate in the client paperwork, so each
+    # document also says where the first session's fee is. That fee stays off
+    # the website: the Good Faith Estimate gives it.
+    for f in (COMP / "Informed_Consent.docx", COMP / "Telehealth_Consent.docx",
+              CLIN / "Intake_Questionnaire.docx"):
+        _must_contain(_bodies.get(f, ""), f"The first session is {_intake} minutes; its fee is shown on your "
+                      "Good Faith Estimate.", f"{_rel(f)} [first session fee pointer]")
+    for page in LINK_CHECKED:
+        txt = (WEB / page).read_text(encoding="utf-8")
+        for fee in sorted({f"${v}" for v in PC.C["fees"]["cpt_fees_usd"].values()}):
+            _must_not_contain(txt, fee, f"website/{page} [GFE-only fee]")
+    # Risk assessment: enquiries come by phone or email. The website contact
+    # form went on 14 Dec 2026.
+    _sra = COMP / "HIPAA_Security_Risk_Assessment.docx"
+    _must_not_contain(_bodies.get(_sra, ""), "website contact form", f"{_rel(_sra)} [intake route]")
+    for needle in (_phone, _email):
+        _must_contain(_bodies.get(_sra, ""), needle, f"{_rel(_sra)} [intake route]")
+    _must_not_contain(_bodies.get(_sra, ""), "in-person practice", f"{_rel(_sra)} [scope]")
+    _must_contain(_bodies.get(_sra, ""), "telehealth practice (adults, PA and CA)", f"{_rel(_sra)} [scope]")
+    # Its open items live in the gitignored private file. They must be in the
+    # built document, and no private value may be in the public source files.
+    # Messages here say which item, not what it says.
+    _items = (PC.PRIVATE or {}).get("risk_assessment_open_items") or []
+    if not _items:
+        fail("tools/practice_constants.private.json is missing risk_assessment_open_items")
+    for n, item in enumerate(_items, 1):
+        if item in _bodies.get(_sra, ""):
+            ok(f"{_rel(_sra)}: shows private open item {n}")
+        else:
+            fail(f"{_rel(_sra)}: private open item {n} is missing — rebuild")
+    _public = [f for d in (WEB, TOOLS) for f in d.glob("*")
+               if f.suffix in (".html", ".js", ".json", ".py", ".css", ".md")
+               and f.name != "practice_constants.private.json"]
+    _leaks = [str(_rel(f)) for f in _public
+              for v in _items + ([_addr] if _addr else [])
+              if v in f.read_text(encoding="utf-8")]
+    if _leaks:
+        fail(f"private text is in public source files: {', '.join(sorted(set(_leaks)))}")
+    else:
+        ok("public source files: no private address or open-item text")
+    # Privacy page: the Google Workspace claim covers email only.
+    _priv = (WEB / "privacy.html").read_text(encoding="utf-8")
+    _must_contain(_priv, "Voicemails are stored with the practice's phone provider.", "website/privacy.html [voicemail]")
+    _must_not_contain(_priv, "Emails, voicemails", "website/privacy.html [voicemail]")
     _first = re.compile(r"first session|initial session|intake|90791|getting oriented", re.I)
     _mins = re.compile(r"(\d+)(?:\s*[-\u2013]\s*(\d+))?[\s-]*min", re.I)
     _drift = []

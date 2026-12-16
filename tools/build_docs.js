@@ -445,7 +445,7 @@ function riskChildren() {
     ]),
     p([
       new TextRun({ text: 'Assessment date: ', bold: true }),
-      new TextRun('April 17, 2026'),
+      new TextRun('April 17, 2026 (Revised December 15, 2026)'),
     ]),
     p([
       new TextRun({ text: 'Next review: ', bold: true }),
@@ -453,13 +453,13 @@ function riskChildren() {
     ]),
 
     h2('1. Scope'),
-    p('This assessment covers administrative, physical, and technical safeguards for all electronic and physical Protected Health Information (PHI) created, received, maintained, or transmitted by the Practice. The Practice is a solo LCSW tele-/in-person practice. There are no workforce members other than the owner at the time of this assessment.'),
+    p('This assessment covers administrative, physical, and technical safeguards for all electronic and physical Protected Health Information (PHI) created, received, maintained, or transmitted by the Practice. The Practice is a solo LCSW telehealth practice (adults, PA and CA). There are no workforce members other than the owner at the time of this assessment.'),
 
     h2('2. Methodology'),
     p('Assets, data flows, and third-party vendors were inventoried. Potential threats and vulnerabilities were identified and rated on a Low / Medium / High scale for likelihood and impact. Existing controls were documented, and remediation items were added to the practice tracker.'),
 
     h2('3. Data flows (summary)'),
-    bullet('Client intake: website contact form → encrypted email → SimplePractice (HIPAA-compliant).'),
+    bullet(`Client intake: enquiries come by phone (${C.contact.phone}, Google Voice) or email (${C.contact.email}, Google Workspace under its BAA). No client information is held anywhere else until the EHR is set up (SimplePractice, BAA to be signed before the first client).`),
     bullet('Sessions: SimplePractice telehealth only (no in-person sessions). Notes recorded in SimplePractice EHR.'),
     bullet('Billing: SimplePractice; insurance claims, and statements for self-pay clients delivered via secure portal.'),
     bullet('Support: HIPAA-compliant platforms only. No PHI over SMS, personal email, or consumer chat apps.'),
@@ -476,6 +476,8 @@ function riskChildren() {
     num('Confirm 1Password Business subscription and vault-wide MFA enforcement by May 1, 2026.'),
     num('Verify FileVault enabled and escrow recovery key before first client session.'),
     num('Execute SimplePractice Business Associate Agreement (BAA) before go-live.'),
+    // Open items are kept out of this public file (practice_constants.private.json).
+    ...C.requirePrivate('risk_assessment_open_items').map(t => num(t)),
     num('Publish Incident & Breach Response Plan and rehearse tabletop by July 15, 2026.'),
     num('Schedule annual HIPAA refresher and risk assessment review for April 2027.'),
 
