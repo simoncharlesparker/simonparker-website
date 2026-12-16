@@ -760,6 +760,50 @@ if _legal is not None:
     if _unpriced:
         warn("Good_Faith_Estimate: no fee set, so not listed: " + ", ".join(_unpriced))
 
+    # 8e-iii. The first session (intake, 90791) is fees.intake_minutes long
+    # (60, decided 15 Dec 2026); later sessions are 50 minutes. Positive checks
+    # where the length is stated, then a sweep of every page and document for
+    # any sentence that gives the first session or intake another length. A
+    # sentence may give both lengths (first session 60, later ones 50), but
+    # not leave out the first session's, or blur it into a range ("50-60").
+    _intake = PC.C["fees"]["intake_minutes"]
+    def _page_lines(page):
+        t = (WEB / page).read_text(encoding="utf-8")
+        t = re.sub(r"<!--[\s\S]*?-->|<(script|style)[\s\S]*?</\1>", "", t)
+        t = re.sub(r"</?(?:p|div|li|ul|h[1-6]|section|summary|details|title)\b[^>]*>", "\n", t)
+        return [_html.unescape(re.sub(r"<[^>]+>", "", l)).strip() for l in t.split("\n")]
+    def _doc_lines(path):
+        with zipfile.ZipFile(path) as z:
+            x = z.read("word/document.xml").decode("utf-8")
+        return [_html.unescape("".join(re.findall(r"<w:t[^>]*>([^<]*)</w:t>", q)))
+                for q in re.findall(r"<w:p[ >].*?</w:p>", x, re.S)]
+    _approach = "\n".join(_page_lines("approach.html"))
+    for needle in (f"The first session is {_intake} minutes.", f"(first session: {_intake} minutes)",
+                   f"We'll spend {_intake} minutes getting oriented."):
+        _must_contain(_approach, needle, "website/approach.html [first session length]")
+    _must_contain(_bodies.get(COMP / "Informed_Consent.docx", ""), f"The first session is {_intake} minutes.",
+                  "compliance/Informed_Consent.docx [first session length]")
+    _must_contain(_bodies.get(CLIN / "Superbill_Template.docx", ""), f"no medical services ({_intake} min)",
+                  "clinical_forms/Superbill_Template.docx [90791 length]")
+    _first = re.compile(r"first session|initial session|intake|90791|getting oriented", re.I)
+    _mins = re.compile(r"(\d+)(?:\s*[-\u2013]\s*(\d+))?[\s-]*min", re.I)
+    _drift = []
+    for where, lines in ([(f"website/{p}", _page_lines(p)) for p in LINK_CHECKED]
+                         + [(str(_rel(f)), _doc_lines(f)) for f in _bodies]):
+        for line in lines:
+            for sent in re.split(r"(?<=[.!?])\s+", line):
+                if not _first.search(sent):
+                    continue
+                # The free consultation call has its own length.
+                found = _mins.findall(sent)
+                got = {a for a, _ in found} - {str(PC.C["fees"]["consultation_minutes"])}
+                if any(b for _, b in found) or (got and str(_intake) not in got):
+                    _drift.append(f"{where}: '{sent[:120]}'")
+    for d in _drift:
+        fail(f"first session is {_intake} minutes, but {d}")
+    if not _drift:
+        ok(f"site and documents: no first-session length other than {_intake} minutes")
+
     # 8f. Voice guide contains the locked verbatim paragraph
     voice_txt = (ROOT / "Practice_Voice_and_Bio.md").read_text(encoding="utf-8")
     # The guide may wrap at different widths; match on a distinctive

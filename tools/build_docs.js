@@ -172,7 +172,7 @@ function consentChildren() {
     p('Therapy is a collaborative process. Benefits may include reduced distress, improved relationships, and new skills for managing difficulty. Risks may include the temporary resurfacing of difficult memories or emotions. Progress varies; the Therapist cannot guarantee a specific outcome.'),
 
     h2('3. Appointments, cancellation, and lateness'),
-    bullet('Sessions are 50 minutes unless otherwise agreed.'),
+    bullet(`The first session is ${C.fees.intake_minutes} minutes. Later sessions are 50 minutes unless otherwise agreed.`),
     bullet(`Please cancel or reschedule at least ${C.billing.late_cancel_hours} hours in advance. ${C.missedSessionSentence}`),
     bullet('If the Therapist runs late, the remaining session time is honored; if the full length cannot be completed, a prorated credit applies.'),
 

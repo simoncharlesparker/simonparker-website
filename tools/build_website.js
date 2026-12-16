@@ -92,6 +92,7 @@ const INLINE = {
   ipt_short:          C.frameworks.ipt.short,
   fee_50:             `$${C.fees.session_50min_price_usd}`,
   fee_consultation:   C.fees.consultation_label,
+  intake_minutes:     String(C.fees.intake_minutes),
   // Training (B2B) line
   training_tagline:            C.training.positioning_tagline,
   training_half_day_price:     `$${C.training.workshop_half_day_price_usd.toLocaleString('en-US')}`,

@@ -54,6 +54,8 @@
     "consultation_minutes": 15,
     "consultation_price_usd": 0,
     "consultation_label": "Free 15-minute consultation",
+    "intake_minutes": 60,
+    "_intake_minutes_note": "Length of the first session (90791), decided 15 Dec 2026. Later sessions are 50 minutes. The intake fee is in cpt_fees_usd and appears on the Good Faith Estimate only, never on the website.",
     "session_50min_price_usd": 185,
     "session_50min_label": "50-minute individual session",
     "session_50min_cpt": "individual_45min",
