@@ -474,7 +474,7 @@ function riskChildren() {
     spacer(),
     h2('5. Remediation plan'),
     num('Confirm 1Password Business subscription and vault-wide MFA enforcement by May 1, 2026.'),
-    num('Verify FileVault enabled and escrow recovery key before first client session.'),
+    num('Remediated December 1, 2026: FileVault confirmed enabled on the practice Mac; recovery key escrowed in the password manager.'),
     num('Execute SimplePractice Business Associate Agreement (BAA) before go-live.'),
     // Open items are kept out of this public file (practice_constants.private.json).
     ...C.requirePrivate('risk_assessment_open_items').map(t => num(t)),
