@@ -425,7 +425,7 @@ function riskChildren() {
   const rows = [
     ['Workstation', 'Unauthorized physical access to Mac while unattended', 'Low', 'High', 'Medium', 'FileVault enabled; auto-lock 5 min; strong passphrase; screen privacy filter'],
     ['Workstation', 'Malware or unauthorized software', 'Low', 'High', 'Medium', 'OS auto-updates; XProtect; minimal third-party apps; least-privilege user'],
-    ['Credentials', 'Weak or reused passwords', 'Medium', 'High', 'High', '1Password (Business) vault; unique strong passphrases; MFA on every account holding PHI'],
+    ['Credentials', 'Weak or reused passwords', 'Medium', 'High', 'High', 'Password manager vault; unique strong passphrases; MFA on every account holding PHI'],
     ['EHR / PM', 'Unauthorized access to SimplePractice', 'Low', 'High', 'Medium', 'SimplePractice with BAA; MFA; role-based access (solo practice); session auto-logout'],
     ['Email', 'PHI sent to wrong recipient', 'Medium', 'Medium', 'Medium', 'Email reserved for scheduling only; clinical via portal; recipient confirmation for any identifying info'],
     ['Telehealth', 'Session interception / unauthorized join', 'Low', 'High', 'Medium', 'HIPAA-compliant platform (SimplePractice video or Doxy); unique meeting links; waiting room on'],
@@ -473,7 +473,7 @@ function riskChildren() {
 
     spacer(),
     h2('5. Remediation plan'),
-    num('Confirm 1Password Business subscription and vault-wide MFA enforcement by May 1, 2026.'),
+    num('Password manager in use (replaced 1Password, December 2026). Before the first client session, finish moving every practice login into it and confirm MFA is on for every account holding PHI.'),
     num('Remediated December 1, 2026: FileVault confirmed enabled on the practice Mac; recovery key escrowed in the password manager.'),
     num('Execute SimplePractice Business Associate Agreement (BAA) before go-live.'),
     // Open items are kept out of this public file (practice_constants.private.json).
@@ -514,7 +514,7 @@ function irpChildren() {
     h2('5. Response procedure'),
     h3('Step 1 — Contain (within 1 hour of detection)'),
     bullet('Isolate the affected device (airplane mode, disconnect from network).'),
-    bullet('Rotate credentials for any account involved (1Password).'),
+    bullet('Rotate credentials for any account involved (password manager).'),
     bullet('If a device is lost or stolen, trigger Find My > Mark as Lost > Remote Wipe.'),
 
     h3('Step 2 — Assess (within 24 hours)'),
