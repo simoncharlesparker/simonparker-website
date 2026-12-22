@@ -888,6 +888,48 @@ if _legal is not None:
         fail(f"private text is in public source files: {', '.join(sorted(set(_leaks)))}")
     else:
         ok("public source files: no private address or open-item text")
+    # The tax ID (EIN) is on the Good Faith Estimate and nowhere public. It is
+    # read from the private file; no message here prints it. Every file git
+    # tracks, or would add, is searched, with and without punctuation.
+    _tax = (PC.PRIVATE or {}).get("tax_id")
+    _tax_digits = re.sub(r"\D", "", str(_tax or ""))
+    if len(_tax_digits) != 9:
+        fail("tools/practice_constants.private.json: tax_id is missing or not nine digits")
+    else:
+        if f"Tax ID (EIN): {_tax}" in _gfe:
+            ok("compliance/Good_Faith_Estimate.docx: shows the private tax ID")
+        else:
+            fail("compliance/Good_Faith_Estimate.docx: the private tax ID is missing \u2014 rebuild")
+        _git = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                              cwd=ROOT, capture_output=True)
+        _names = sorted({n for n in _git.stdout.decode("utf-8").split("\0") if n})
+        _tax_re = re.compile((r"(?<!\d)" + _tax_digits[:2] + r"[-\s\u2010-\u2013]?"
+                              + _tax_digits[2:] + r"(?!\d)"))
+        _tax_leaks = [n for n in _names if _tax_re.search(n) or ((ROOT / n).is_file()
+                      and _tax_re.search((ROOT / n).read_bytes().decode("utf-8", "ignore")))]
+        if _git.returncode or not _names:
+            fail("could not list the tracked files, so the tax ID leak check did not run")
+        elif _tax_leaks:
+            fail(f"the private tax ID is in public files: {', '.join(_tax_leaks)}")
+        else:
+            ok(f"tracked files: none of {len(_names)} contains the private tax ID")
+    # Urgent contact between sessions is by phone, with a callback within 60
+    # minutes. It used to go through the portal, which is answered in a day.
+    _ic_name = "compliance/Informed_Consent.docx"
+    _ic8 = re.search(r"8\. Emergency and crisis care(.*?)9\. Dual relationships",
+                     _bodies.get(COMP / "Informed_Consent.docx", ""), re.S)
+    _ic8 = _ic8.group(1) if _ic8 else ""
+    for needle in (f"call the Therapist at {_phone} at any time",
+                   "he will call you back within 60 minutes",
+                   "Do not use email, text, or portal messages for anything urgent."):
+        _must_contain(_ic8, needle, f"{_ic_name} [urgent contact]")
+    _portal_urgent = [s for s in re.split(r"(?<=[.!?])\s+", _bodies.get(COMP / "Informed_Consent.docx", ""))
+                      if "portal" in s.lower() and re.search(r"urgen|crisis|emergenc", s, re.I)
+                      and not s.startswith("Do not use ")]
+    if _portal_urgent:
+        fail(f"{_ic_name}: sends urgent contact to the portal: {_portal_urgent[0]!r}")
+    else:
+        ok(f"{_ic_name}: does not send urgent contact to the portal")
     # The practice line is Google Workspace Voice, under the Workspace BAA, so
     # calls and voicemails are described the same way as email.
     _must_contain(_bodies.get(_sra, ""), f"({_phone}, Google Workspace Voice)", f"{_rel(_sra)} [phone line]")

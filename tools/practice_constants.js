@@ -18,7 +18,7 @@ const path = require('path');
 const JSON_PATH = path.join(__dirname, 'practice_constants.json');
 const RAW = JSON.parse(fs.readFileSync(JSON_PATH, 'utf8'));
 
-// Private values (the office street address) live in a gitignored file,
+// Private values (the office street address, the tax ID) live in a gitignored file,
 // because this repository is public. It is optional here so the website can
 // build without it; the document builders call requirePrivate() instead.
 const PRIVATE_PATH = path.join(__dirname, 'practice_constants.private.json');
@@ -28,8 +28,8 @@ const PRIVATE = fs.existsSync(PRIVATE_PATH)
 function requirePrivate(key) {
   if (!PRIVATE || !PRIVATE[key]) {
     throw new Error(`tools/practice_constants.private.json is missing "${key}". ` +
-      'The client documents must name the address clients must not visit; ' +
-      'restore the private file (it is gitignored) before building them.');
+      'The client documents need it; restore the private file ' +
+      '(it is gitignored) before building them.');
   }
   return PRIVATE[key];
 }
