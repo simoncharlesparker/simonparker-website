@@ -765,7 +765,13 @@ function buildTreatmentPlan() {
   c.push(spacer());
 
   c.push(h2('Risk factors'));
-  c.push(p('Suicidality, self-harm, harm to others, substance use, medical, social. Note current risk level and any safety planning in place.', { italics: true }));
+  c.push(p('Suicidality, self-harm, harm to others, substance use, medical, social. Note current risk level.', { italics: true }));
+  // The crisis plan is a separate document: status only here, boxes blank.
+  c.push(p([
+    new TextRun({ text: 'Crisis plan (separate document):', bold: true }),
+    new TextRun(' ☐ Plan B ☐ Plan C, completed ____________. Reviewed with the client at this plan review: ☐ Y ☐ N, dated ____________.'),
+  ]));
+  c.push(p('Review the crisis plan with the client at every treatment plan review. Do not copy its contents into this document.', { italics: true }));
   for (let i = 0; i < 3; i++) c.push(fillLine(''));
   c.push(spacer());
 
@@ -893,7 +899,19 @@ function buildProgressNote() {
       labelRow('Self-harm (None / Past / Recent)', 3000, 7080),
       labelRow('AVH / psychotic features (None / Present)', 3000, 7080),
       labelRow('Substance use this period', 3000, 7080),
-      labelRow('Safety plan reviewed / updated this session?', 3000, 7080),
+      // The crisis plan is a separate document: this note records its status
+      // only. Boxes stay blank (no default). The [GAP] line stays exactly as
+      // written until Simon supplies the steps.
+      new TableRow({ children: [
+        cell(3000, ['Crisis plan this session:'], { shade: 'F0F2F5', bold: true }),
+        cell(7080, ['☐ Completed (☐ B ☐ C)  ☐ Reviewed with the client  ☐ Plan C replaced plan B  ☐ Not completed or reviewed']),
+      ]}),
+      new TableRow({ children: [
+        cell(CONTENT_WIDTH, [
+          p('Risk screen positive or risk raised: review the crisis plan and complete plan C today. Record here only what was done in this session. If a harm-to-others answer is positive, work through your duty to protect first. Plan C is not the whole response.', { italics: true }),
+          p('[GAP — Simon to write: duty-to-protect steps]', { italics: true, after: 0 }),
+        ], { span: 2 }),
+      ]}),
       labelRow('Action taken (consult, referral, ED, 988, none)', 3000, 7080),
     ],
   });
