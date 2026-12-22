@@ -65,7 +65,8 @@ EXPECTED = [
     IMG / "simon-parker.jpg",
     IMG / "simon-parker-portrait.jpg",
     IMG / "simon-parker-thumb.jpg",
-    IMG / "og-card.jpg",
+    IMG / "link-preview.jpg",
+    IMG / "simon-parker-900.jpg",
     COMP / "Informed_Consent.docx",
     COMP / "Notice_of_Privacy_Practices.docx",
     COMP / "Good_Faith_Estimate.docx",
@@ -176,6 +177,9 @@ for page in PAGES:
 for page in LINK_CHECKED:
     txt = (WEB / page).read_text(encoding="utf-8")
     hrefs = re.findall(r'href="([^"]+)"', txt) + re.findall(r'src="([^"]+)"', txt)
+    # "styles.css?v=20261221": the query only makes browsers fetch a new
+    # version instead of their week-old cached copy, so it is not part of the path.
+    hrefs = [h.split("?")[0] for h in hrefs]
     internal = [h for h in hrefs
                 if not h.startswith(("#", "mailto:", "tel:", "http"))]
     for h in internal:

@@ -10,7 +10,7 @@ Static site for Simon Parker Therapy, LLC (Pittsburgh, PA). Live at https://simo
 - `faq.html`: Frequently asked questions
 - `contact.html`: Contact form and details
 
-Shared styles live in `styles.css`. Fonts are loaded from Google Fonts (Lora + Inter). No build step required. Open any page in a browser.
+Shared styles live in `styles.css`. Fonts are loaded from Google Fonts (Cabin). The stylesheet is cached for a week, so change the `?v=` date on every page's `styles.css` link whenever it changes. No build step required. Open any page in a browser.
 
 ## Images
 The `/images/` folder contains three versions of Simon's headshot:

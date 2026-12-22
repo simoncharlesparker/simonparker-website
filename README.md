@@ -43,7 +43,7 @@ cd website && python3 -m http.server 8000
 - Hosting: Cloudflare Workers, static assets only (`wrangler.jsonc`), deployed by Workers Builds from GitHub. Checked 24 Nov 2026: every recent commit carries a "Workers Builds: simonparker-website" check from Cloudflare's GitHub app, the live site answers with `server: cloudflare` and no Netlify headers, and its pages match `main`. The old `netlify.toml` was removed on 30 Nov 2026.
 - DNS: Cloudflare
 - Forms: Web3Forms, with clinical correspondence moving to the SimplePractice portal after intake
-- Fonts: Google Fonts (Lora and Inter)
+- Fonts: Google Fonts (Cabin)
 - Analytics: Cloudflare Web Analytics (cookie-free beacon; token in `tools/practice_constants.json`)
 
 ## Content license
