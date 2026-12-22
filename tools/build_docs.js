@@ -199,7 +199,7 @@ function consentChildren() {
     bullet('The Therapist does not accept "friend" or connection requests from clients on social media, and does not view clients\' social media profiles.'),
 
     h2('8. Emergency and crisis care'),
-    p(`The Practice is not a crisis service. ${C.crisisLine} Between-session contact for clinical urgency goes through the portal and receives a response within one business day.`),
+    p(`The Practice is not a crisis service. ${C.crisisLine} If you need urgent help between sessions, call the Therapist at ${C.contact.phone} at any time. If he does not pick up, he will call you back within 60 minutes. Do not wait for a call back if you or someone else is in immediate danger. If he has not called back within 60 minutes, or you need to talk to someone sooner, call or text 988. At your first session, you and the Therapist complete a written crisis plan, and you keep a copy. Do not use email, text, or portal messages for anything urgent. Portal messages receive a response within one business day.`),
 
     h2('9. Dual relationships'),
     p('To preserve the integrity of your care, the Therapist does not enter non-therapeutic relationships with clients (personal, business, or social). If a conflict of interest arises — shared social circles, workplaces, or similar — the Therapist will address it openly with you.'),
@@ -292,6 +292,8 @@ function gfeChildren() {
       ['Date of birth', '_______________________'],
       ['Date estimate provided', '_______________________'],
       ['Expected diagnosis/reason (if known)', '_________________________________________'],
+      ['Diagnosis code (ICD-10), if a diagnosis has been made', '_______________________'],
+      ['Date of first scheduled session (if scheduled)', '_______________________'],
       ['Service location', 'Telehealth only (no in-person sessions)'],
     ].map(([a, b]) => new TableRow({ children: [
       new TableCell({
@@ -359,9 +361,12 @@ function gfeChildren() {
     h1('Good Faith Estimate'),
     p('Federal No Surprises Act — estimate of expected charges for psychotherapy services, for clients who are uninsured or are not using insurance (self-pay).'),
     p('Under the federal No Surprises Act (effective January 1, 2022), health care providers need to give clients who don\'t have insurance, or who are not using insurance, an estimate of the expected charges for medical items and services. This Good Faith Estimate is based on information known at the time it is created and is an estimate, not a contract. Actual charges may differ based on the services you actually receive.'),
+    p('This estimate does not require you to get these services from the Practice or from any provider listed here. The Therapist may recommend other services during your care. Those may need to be scheduled separately and are not included in this estimate.'),
 
     h2('Provider information'),
     bullet(`Practice: ${C.identity.legal_entity}`),
+    // Private: the repo is public, so the EIN is only in the gitignored file.
+    bullet(`Tax ID (EIN): ${C.requirePrivate('tax_id')}`),
     bullet(`Provider: ${C.identity.clinician_with_credentials}`),
     bullet(`NPI: ${C.registry.npi}`),
     bullet(`Taxonomy: ${C.registry.taxonomy_code} (${C.registry.taxonomy_label})`),
@@ -379,6 +384,14 @@ function gfeChildren() {
     spacer(),
     h2('Expected course of care'),
     p([
+      new TextRun({ text: 'Period covered: ', bold: true }),
+      new TextRun('______ to ______ (no more than 12 months)'),
+    ]),
+    p([
+      new TextRun({ text: 'Expected frequency: ', bold: true }),
+      new TextRun('______'),
+    ]),
+    p([
       new TextRun({ text: 'Estimated number of sessions: ', bold: true }),
       new TextRun('_______  (typical range 10–24 over the first six months; longer courses are not uncommon.)'),
     ]),
@@ -391,6 +404,7 @@ function gfeChildren() {
     p('If you receive a bill that is at least $400 more than your Good Faith Estimate, you can dispute the bill.'),
     bullet('You may contact the Practice to let us know the billed charges are higher than the estimate. You can ask us to update the bill, negotiate the bill, or ask if there is financial assistance available.'),
     bullet('You may also start a dispute resolution process with the U.S. Department of Health and Human Services. If you choose to use the dispute resolution process, you must start the dispute process within 120 calendar days of the date on the original bill. There is a $25 fee to use the dispute process. If the agency reviewing your dispute agrees with you, you will have to pay the price on this Good Faith Estimate. If the agency disagrees with you and agrees with the Practice, you will have to pay the higher amount.'),
+    bullet('Starting a dispute will not affect the quality of the care you receive.'),
     bullet('To learn more and get a form to start the process, go to www.cms.gov/nosurprises or call 1-800-985-3059.'),
     p('For questions or more information about your right to a Good Faith Estimate, visit www.cms.gov/nosurprises.'),
     p('Keep a copy of this Good Faith Estimate in a safe place.'),
@@ -683,6 +697,8 @@ function telehealthChildren() {
     p('If a behavioral emergency arises during or between sessions:'),
     bullet('Call or text 988 (Suicide and Crisis Lifeline) or 911.'),
     bullet('Go to the nearest emergency department.'),
+    bullet(`Between sessions, you can also call me at ${C.contact.phone} at any time. If I do not pick up, I will call you back within 60 minutes. Do not wait for a call back if anyone is in immediate danger.`),
+    bullet('Follow the crisis plan we complete at your first session.'),
     bullet('If clinically indicated and consistent with my legal duties, I may contact your designated emergency contact or local emergency services to assist.'),
     p('If we lose connection during a session, I will attempt to reconnect by phone for at least 15 minutes. If I cannot reach you and I am concerned for your safety, I may contact your designated emergency contact or local emergency services.'),
 
