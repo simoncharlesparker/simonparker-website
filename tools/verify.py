@@ -960,7 +960,14 @@ if _legal is not None:
             "local emergency services, the police, or a person at risk"),
         CLIN / "Intake_Questionnaire.docx": (
             "worried about your safety or someone else's",
-            "except as described in the Informed Consent"),
+            "Nothing here is reported to anyone outside the practice except as described in the Informed Consent",
+            "Have you ever had thoughts of suicide or self-harm?",
+            "Have you ever had thoughts of seriously harming someone else?",
+            "or if you have ever acted on thoughts like these",
+            "What you write here stays confidential except as described in the Informed Consent",
+            "I may not read this form before we meet. If you need help now, call or text 988, "
+            "or call 911 if anyone is in immediate danger.",
+            "If any of the items in section K apply"),
     }
     for f, needles in _limits.items():
         for needle in needles:

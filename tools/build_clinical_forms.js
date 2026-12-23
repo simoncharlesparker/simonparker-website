@@ -107,10 +107,15 @@ function hr() {
 }
 
 // underlined fill-in line: a paragraph with a bottom border, of fixed-ish height
+// Word joins neighbouring paragraphs whose borders are identical and draws only
+// the last bottom line. Alternating between two greys that look the same keeps
+// them separate, so every line is drawn, on the same page as its question.
+let fillLineCount = 0;
 function fillLine(label, after = 100) {
+  const color = fillLineCount++ % 2 ? '666667' : '666666';
   return new Paragraph({
     children: [new TextRun({ text: label || '', bold: true })],
-    border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: '666666', space: 4 } },
+    border: { bottom: { style: BorderStyle.SINGLE, size: 6, color, space: 4 } },
     spacing: { after, line: 320 },
   });
 }
@@ -282,6 +287,11 @@ function buildIntake() {
   c.push(fillLine(''));
   c.push(p('If recently or currently, please describe briefly. We will discuss this together in session.', { italics: true }));
   for (let i = 0; i < 2; i++) c.push(fillLine(''));
+  c.push(p('Have you ever had thoughts of seriously harming someone else? (Never / In the past / Recently / Currently)', { bold: true }));
+  c.push(fillLine(''));
+  c.push(p('If recently or currently, or if you have ever acted on thoughts like these, please describe briefly. We will discuss this together in session. What you write here stays confidential except as described in the Informed Consent.', { italics: true }));
+  for (let i = 0; i < 2; i++) c.push(fillLine(''));
+  c.push(p('I may not read this form before we meet. If you need help now, call or text 988, or call 911 if anyone is in immediate danger.', { bold: true }));
   c.push(spacer());
 
   // ---- F. Medical history ----
@@ -336,7 +346,7 @@ function buildIntake() {
 
   // ---- J. Trauma ----
   c.push(h2('J. Trauma history'));
-  c.push(p('You do not need to write anything detailed here. A short note, or "discuss in session", is fine. If any of the items in section L apply, please flag them too.', { italics: true }));
+  c.push(p('You do not need to write anything detailed here. A short note, or "discuss in session", is fine. If any of the items in section K apply, please flag them too.', { italics: true }));
   c.push(fillLine('Significant difficult or traumatic experiences (childhood, adulthood, occupational)'));
   for (let i = 0; i < 4; i++) c.push(fillLine(''));
   c.push(spacer());
