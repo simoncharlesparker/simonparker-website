@@ -54,6 +54,7 @@ EXPECTED = [
     WEB / "faq.html",
     WEB / "contact.html",
     WEB / "privacy.html",
+    WEB / "notice-of-privacy-practices.html",
     WEB / "styles.css",
     WEB / "site.js",
     WEB / "README.md",
@@ -85,7 +86,8 @@ for p in EXPECTED:
 
 # --- 2. HTML content + link graph ---
 section("Website content")
-PAGES = ["index.html", "about.html", "approach.html", "fees.html", "for-teams.html", "faq.html", "contact.html", "privacy.html"]
+PAGES = ["index.html", "about.html", "approach.html", "fees.html", "for-teams.html", "faq.html", "contact.html", "privacy.html",
+         "notice-of-privacy-practices.html"]
 MUST_ALL = [
     ("styles.css",          "links stylesheet"),
     ("Simon Parker Therapy","practice name"),
@@ -963,6 +965,22 @@ if _legal is not None:
     for f, needles in _limits.items():
         for needle in needles:
             _must_contain(_bodies.get(f, ""), needle, f"{_rel(f)} [limits of confidentiality]")
+    # The website posts the same Notice (45 CFR 164.520(c)(3)(i)), word for
+    # word and in the same order; only the acknowledgment and signature differ.
+    _npp_page = (WEB / "notice-of-privacy-practices.html").read_text(encoding="utf-8")
+    _npp_web = re.search(r"<!--@block:notice-->(.*?)<!--/@block:notice-->", _npp_page, re.S)
+    _npp_web = [_html.unescape(re.sub(r"<[^>]+>", "", m)).strip() for m in
+                re.findall(r"<(?:p|li|h2)>.*?</(?:p|li|h2)>", _npp_web.group(1) if _npp_web else "", re.S)]
+    _npp_doc = [l.strip() for l in _doc_lines(COMP / "Notice_of_Privacy_Practices.docx") if l.strip()][1:]
+    _npp_doc = _npp_doc[:_npp_doc.index("Acknowledgment of receipt")] if "Acknowledgment of receipt" in _npp_doc else []
+    if _npp_doc and _npp_doc == _npp_web:
+        ok(f"website/notice-of-privacy-practices.html: matches the client document ({len(_npp_web)} paragraphs)")
+    else:
+        fail("website/notice-of-privacy-practices.html: does not match compliance/Notice_of_Privacy_Practices.docx \u2014 rebuild both")
+    for page in PAGES:
+        _must_contain(re.sub(r"\s+", " ", (WEB / page).read_text(encoding="utf-8")),
+                      '<a href="notice-of-privacy-practices">Notice of Privacy Practices</a>',
+                      f"website/{page} [link to the Notice]")
     _must_not_contain(_bodies.get(COMP / "Notice_of_Privacy_Practices.docx", ""), "available in the office",
                       "compliance/Notice_of_Privacy_Practices.docx [no office visits]")
     for f, body in _bodies.items():

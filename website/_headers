@@ -90,6 +90,8 @@
   Cache-Control: public, max-age=300, must-revalidate
 /privacy
   Cache-Control: public, max-age=300, must-revalidate
+/notice-of-privacy-practices
+  Cache-Control: public, max-age=300, must-revalidate
 
 # Kept only so the .html redirects are themselves cacheable. It does not,
 # and cannot, apply to a page; see above.
