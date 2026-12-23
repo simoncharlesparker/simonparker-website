@@ -9,6 +9,8 @@ Static site for Simon Parker Therapy, LLC (Pittsburgh, PA). Live at https://simo
 - `fees.html`: Fees and payment
 - `faq.html`: Frequently asked questions
 - `contact.html`: Contact form and details
+- `privacy.html`: Website privacy policy
+- `notice-of-privacy-practices.html`: Notice of Privacy Practices. The text comes from `tools/notice_of_privacy_practices.js`, which also builds the client document. Edit it there.
 
 Shared styles live in `styles.css`. Fonts are loaded from Google Fonts (Cabin). The stylesheet is cached for a week, so change the `?v=` date on every page's `styles.css` link whenever it changes. No build step required. Open any page in a browser.
 

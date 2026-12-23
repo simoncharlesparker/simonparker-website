@@ -1,13 +1,14 @@
 // Build / regenerate the Simon Parker Therapy website pages from
 // practice_constants.json.
 //
-// Each of the 7 pages (index/about/approach/fees/for-teams/faq/contact) is
+// Each page in PAGES is
 // edited IN PLACE. The build script looks for three kinds of markers and
 // regenerates only the content between them:
 //
 //   <!--@c:KEY-->TEXT<!--/@c-->                  (inline single-value)
 //   <!--@block:nav-->...<!--/@block:nav-->       (nav bar — sets active class)
 //   <!--@block:footer-->...<!--/@block:footer--> (shared site footer)
+//   <!--@block:notice-->...<!--/@block:notice--> (Notice of Privacy Practices)
 //
 // Everything outside these markers is left untouched, so page-specific
 // prose and structure is safe to hand-edit.
@@ -15,9 +16,10 @@
 const fs = require('fs');
 const path = require('path');
 const C = require('./practice_constants');
+const NPP = require('./notice_of_privacy_practices');
 
 const WEB = path.join(__dirname, '..', 'website');
-const PAGES = ['index.html', 'about.html', 'approach.html', 'fees.html', 'for-teams.html', 'faq.html', 'contact.html', 'privacy.html'];
+const PAGES = ['index.html', 'about.html', 'approach.html', 'fees.html', 'for-teams.html', 'faq.html', 'contact.html', 'privacy.html', 'notice-of-privacy-practices.html'];
 
 // Nav items carry both the file they live in on disk and the URL the site
 // actually serves it at. Cloudflare Pages serves extensionless URLs and
@@ -190,6 +192,8 @@ function buildFooter() {
     `        <a href="for-teams">${C.training.nav_label}</a>`,
     '        <a href="faq">FAQ</a>',
     '        <a href="contact">Contact</a>',
+    `        <a href="notice-of-privacy-practices">${NPP.TITLE}</a>`,
+    '        <a href="privacy">Website privacy policy</a>',
     '      </div>',
     '      <div>',
     '        <h3>Licenses</h3>',
@@ -203,6 +207,29 @@ function buildFooter() {
     '  </div>',
     '</footer>',
   ].join('\n');
+}
+
+// Notice of Privacy Practices, from the same text as the client document.
+// The document's acknowledgment and signature lines are not on the page.
+function buildNotice() {
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const link = t => esc(t)
+    .replace(NPP.PRIVACY_EMAIL, `<a href="mailto:${NPP.PRIVACY_EMAIL}">${NPP.PRIVACY_EMAIL}</a>`)
+    .replace(C.contact.phone, `<a href="tel:${PHONE_TEL}">${C.contact.phone}</a>`)
+    .replace('www.hhs.gov/ocr/privacy', '<a href="https://www.hhs.gov/ocr/privacy" rel="noopener">www.hhs.gov/ocr/privacy</a>');
+  const out = [`      <p><strong>Effective date:</strong> ${esc(NPP.EFFECTIVE_DATE)}</p>`];
+  let inList = false;
+  for (const b of NPP.NOTICE) {
+    if (inList && b.type !== 'bullet') { out.push('      </ul>'); inList = false; }
+    if (b.type === 'bullet') {
+      if (!inList) { out.push('      <ul>'); inList = true; }
+      out.push(`        <li>${link(b.text)}</li>`);
+    } else if (b.type === 'h2') out.push('', `      <h2>${esc(b.text)}</h2>`);
+    else if (b.type === 'lead') out.push(`      <p><strong>${esc(b.text)}</strong></p>`);
+    else out.push(`      <p>${link(b.text)}</p>`);
+  }
+  if (inList) out.push('      </ul>');
+  return out.join('\n');
 }
 
 // Analytics --------------------------------------------------------------
@@ -252,7 +279,8 @@ function replaceAttributeValues(html) {
     // mailto: any form action or href using the practice email.
     // Matches both the current domain and the legacy simonparkertherapy.com
     // domain so any stale hardcoded href values get rewritten on rebuild.
-    { from: /mailto:[A-Za-z0-9._%+-]+@(?:simonparker|simonparkertherapy)\.com/g, to: `mailto:${C.contact.email}` },
+    // privacy@ is the Notice of Privacy Practices' own address, so it is left alone.
+    { from: /mailto:(?!privacy@)[A-Za-z0-9._%+-]+@(?:simonparker|simonparkertherapy)\.com/g, to: `mailto:${C.contact.email}` },
     // tel: links to the practice phone (contact page, footer). Matches only a
     // full +1 ten-digit number, so tel:988 is never touched.
     { from: /tel:\+1\d{10}/g, to: () => `tel:${PHONE_TEL}` },
@@ -385,10 +413,13 @@ function buildPage(filename) {
   // 5. analytics block
   const { out: afterAnalytics, touched: analyticsTouched } = replaceBlock(afterFooter, 'analytics', buildAnalytics());
 
-  if (afterAnalytics === before) {
+  // 6. Notice of Privacy Practices
+  const { out: final } = replaceBlock(afterAnalytics, 'notice', buildNotice());
+
+  if (final === before) {
     console.log(`  ✓ ${filename}  (unchanged)`);
   } else {
-    fs.writeFileSync(full, afterAnalytics);
+    fs.writeFileSync(full, final);
     const flags = [];
     if (navTouched) flags.push('nav');
     if (footerTouched) flags.push('footer');
