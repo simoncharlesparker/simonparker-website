@@ -725,7 +725,7 @@ if _legal is not None:
                 warn(f"compliance/{fname} [{label}]: missing '{needle}' — consider adding")
 
     # 8e. Clinical forms pick up the constants.
-    # All 8 forms share the practice header (legal_entity + clinician + NPI).
+    # All 9 forms share the practice header (legal_entity + clinician + NPI).
     # The Superbill additionally renders the practice info block with all
     # three licence numbers and the contact line.
     CLIN_ALL = [
@@ -737,6 +737,7 @@ if _legal is not None:
         "PHQ-9.docx",
         "GAD-7.docx",
         "PCL-5.docx",
+        "Disclosure_Log.docx",
     ]
     CLIN_WITH_LICENCES = {"Superbill_Template.docx"}
     CLIN_WITH_CONTACT = {"Superbill_Template.docx", "Release_of_Information.docx"}
@@ -888,6 +889,13 @@ if _legal is not None:
         fail(f"private text is in public source files: {', '.join(sorted(set(_leaks)))}")
     else:
         ok("public source files: no private address or open-item text")
+    # Every file git tracks, or would add if asked, for the two leak checks below.
+    _git = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                          cwd=ROOT, capture_output=True)
+    _names = sorted({n for n in _git.stdout.decode("utf-8").split("\0") if n})
+    _git_text = {n: (ROOT / n).read_bytes().decode("utf-8", "ignore") for n in _names if (ROOT / n).is_file()}
+    if _git.returncode or not _names:
+        fail("could not list the tracked files, so the private-text leak checks did not run")
     # The tax ID (EIN) is on the Good Faith Estimate and nowhere public. It is
     # read from the private file; no message here prints it. Every file git
     # tracks, or would add, is searched, with and without punctuation.
@@ -900,19 +908,90 @@ if _legal is not None:
             ok("compliance/Good_Faith_Estimate.docx: shows the private tax ID")
         else:
             fail("compliance/Good_Faith_Estimate.docx: the private tax ID is missing \u2014 rebuild")
-        _git = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-                              cwd=ROOT, capture_output=True)
-        _names = sorted({n for n in _git.stdout.decode("utf-8").split("\0") if n})
         _tax_re = re.compile((r"(?<!\d)" + _tax_digits[:2] + r"[-\s\u2010-\u2013]?"
                               + _tax_digits[2:] + r"(?!\d)"))
-        _tax_leaks = [n for n in _names if _tax_re.search(n) or ((ROOT / n).is_file()
-                      and _tax_re.search((ROOT / n).read_bytes().decode("utf-8", "ignore")))]
-        if _git.returncode or not _names:
-            fail("could not list the tracked files, so the tax ID leak check did not run")
-        elif _tax_leaks:
+        _tax_leaks = [n for n in _names if _tax_re.search(n) or _tax_re.search(_git_text.get(n, ""))]
+        if _tax_leaks:
             fail(f"the private tax ID is in public files: {', '.join(_tax_leaks)}")
         else:
             ok(f"tracked files: none of {len(_names)} contains the private tax ID")
+    # The duty-to-protect steps are private: no run of eight words from that
+    # document may be in a public file. Case, punctuation and line breaks are
+    # ignored. Messages never quote it.
+    _steps = COMP / "Duty to protect working steps.docx"
+    def _runs(text, n=8):
+        w = re.findall(r"[a-z0-9]+", re.sub(r"['\u2018\u2019]", "", text.lower()))
+        return {" ".join(w[i:i + n]) for i in range(len(w) - n + 1)}
+    if not _steps.exists():
+        warn("compliance/: the private duty-to-protect steps are missing, so their leak check did not run")
+    else:
+        _private_runs = set().union(*(_runs(l) for l in _doc_lines(_steps)))
+        _step_leaks = [n for n, txt in _git_text.items() if _runs(txt) & _private_runs]
+        if len(_private_runs) < 500:
+            fail("the private duty-to-protect steps could not be read, so their leak check did not run")
+        elif _step_leaks:
+            fail(f"text from the private duty-to-protect steps is in public files: {', '.join(_step_leaks)}")
+        else:
+            ok("tracked files: none shares a run of eight words with the private duty-to-protect steps")
+    # The consent's exception for harm, the note's blank headings for recording
+    # a threat, and the log behind an accounting of disclosures (22 Dec 2026).
+    _ic = _bodies.get(COMP / "Informed_Consent.docx", "")
+    for needle in ("you make a serious threat to harm another person or an identifiable group of people",
+                   "I may contact the police, the person at risk, or others who can help keep people safe",
+                   "I will tell you first if it is safe to do so."):
+        _must_contain(_ic, needle, "compliance/Informed_Consent.docx [serious threat]")
+    _must_not_contain(_ic, "Imminent risk of serious harm", "compliance/Informed_Consent.docx [serious threat]")
+    # The other documents and the FAQ give the same limits, and the Notice says
+    # what 45 CFR 164.520 needs for 164.512(a) and (j), 164.522 and 164.528.
+    _limits = {
+        COMP / "Notice_of_Privacy_Practices.docx": (
+            "THIS NOTICE DESCRIBES HOW MEDICAL INFORMATION ABOUT YOU MAY BE USED AND DISCLOSED AND HOW YOU CAN "
+            "GET ACCESS TO THIS INFORMATION. PLEASE REVIEW IT CAREFULLY.",
+            "a warning or police report that state law requires",
+            "a serious and imminent threat to your health or safety, or to another person or the public",
+            "including the person at risk and the police",
+            "about a service you have paid for in full yourself",
+            "in the six years before your request",
+            "The first list in any 12 months is free."),
+        COMP / "Telehealth_Consent.docx": (
+            "serious risk of harm to you or someone else, serious threats to harm others",
+            "local emergency services, the police, or a person at risk"),
+        CLIN / "Intake_Questionnaire.docx": (
+            "worried about your safety or someone else's",
+            "except as described in the Informed Consent"),
+    }
+    for f, needles in _limits.items():
+        for needle in needles:
+            _must_contain(_bodies.get(f, ""), needle, f"{_rel(f)} [limits of confidentiality]")
+    _must_not_contain(_bodies.get(COMP / "Notice_of_Privacy_Practices.docx", ""), "available in the office",
+                      "compliance/Notice_of_Privacy_Practices.docx [no office visits]")
+    for f, body in _bodies.items():
+        _must_not_contain(body.lower(), "imminent risk", f"{_rel(f)} [old harm wording]")
+    _faq = (WEB / "faq.html").read_text(encoding="utf-8")
+    _must_not_contain(_faq.lower(), "imminent risk", "website/faq.html [old harm wording]")
+    _must_contain(_faq, "a serious threat to harm someone", "website/faq.html [limits of confidentiality]")
+    _pn = _doc_lines(CLIN / "Progress_Note_Template.docx")
+    for needle in ("Follow the private duty-to-protect steps.",
+                   "What was said",
+                   "Questions and answers",
+                   "Client location",
+                   "My judgment",
+                   "Who I consulted",
+                   "What I did and disclosed",
+                   "Attempts that failed",
+                   "What I told the client",
+                   "What I considered and decided against",
+                   "What happens next",
+                   "California 24-hour report (agency, time, how)"):
+        if needle in _pn:
+            ok(f"clinical_forms/Progress_Note_Template.docx [duty to protect]: has '{needle}'")
+        else:
+            fail(f"clinical_forms/Progress_Note_Template.docx [duty to protect]: MISSING '{needle}'")
+    for f, body in _bodies.items():
+        _must_not_contain(body, "[GAP", f"{_rel(f)} [unfinished text]")
+    _log = _bodies.get(CLIN / "Disclosure_Log.docx", "")
+    for needle in ("Date", "Who received it, and their address", "What was disclosed", "Why"):
+        _must_contain(_log, needle, "clinical_forms/Disclosure_Log.docx [45 CFR 164.528]")
     # Urgent contact between sessions is by phone, with a callback within 60
     # minutes. It used to go through the portal, which is answered in a day.
     _ic_name = "compliance/Informed_Consent.docx"
