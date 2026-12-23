@@ -1,7 +1,7 @@
 // Build clinical forms (intake packet) for Simon Parker Therapy, LLC.
 // Output into ../clinical_forms/
 //
-// 8 files:
+// 9 files:
 //   1. Intake_Questionnaire.docx
 //   2. PHQ-9.docx                    (depression screen, public domain)
 //   3. GAD-7.docx                    (anxiety screen, public domain)
@@ -10,6 +10,7 @@
 //   6. Progress_Note_Template.docx
 //   7. Superbill_Template.docx
 //   8. Release_of_Information.docx
+//   9. Disclosure_Log.docx           (45 CFR 164.528)
 //
 // To rebuild: cd tools && node build_clinical_forms.js
 // (Run `npm install` once to fetch docx-js if not already done.)
@@ -229,7 +230,7 @@ function buildIntake() {
 
   // ---- B. Emergency contact ----
   c.push(h2('B. Emergency contact'));
-  c.push(p('Someone we can reach if there is a serious concern about your safety. Choosing this person is not consent for me to discuss your treatment with them — only to contact them if I am worried for your wellbeing.', { italics: true }));
+  c.push(p('Someone we can reach if there is a serious concern about your safety. Choosing this person is not consent for me to discuss your treatment with them — only to contact them if I am worried about your safety or someone else\'s.', { italics: true }));
   const bTbl = new Table({
     width: { size: CONTENT_WIDTH, type: WidthType.DXA },
     columnWidths: [3000, 7080],
@@ -296,7 +297,7 @@ function buildIntake() {
 
   // ---- G. Substance use ----
   c.push(h2('G. Substance use'));
-  c.push(p('A brief, honest answer here is more useful than a careful one. Nothing here is reported to anyone outside the practice except as required by law (see Informed Consent).', { italics: true }));
+  c.push(p('A brief, honest answer here is more useful than a careful one. Nothing here is reported to anyone outside the practice except as described in the Informed Consent.', { italics: true }));
   const gTbl = new Table({
     width: { size: CONTENT_WIDTH, type: WidthType.DXA },
     columnWidths: [3000, 3540, 3540],
@@ -900,8 +901,8 @@ function buildProgressNote() {
       labelRow('AVH / psychotic features (None / Present)', 3000, 7080),
       labelRow('Substance use this period', 3000, 7080),
       // The crisis plan is a separate document: this note records its status
-      // only. Boxes stay blank (no default). The [GAP] line stays exactly as
-      // written until Simon supplies the steps.
+      // only. Boxes stay blank (no default). The duty-to-protect steps are a
+      // private document: this public file has the blank headings only.
       new TableRow({ children: [
         cell(3000, ['Crisis plan this session:'], { shade: 'F0F2F5', bold: true }),
         cell(7080, ['☐ Completed (☐ B ☐ C)  ☐ Reviewed with the client  ☐ Plan C replaced plan B  ☐ Not completed or reviewed']),
@@ -909,9 +910,20 @@ function buildProgressNote() {
       new TableRow({ children: [
         cell(CONTENT_WIDTH, [
           p('Risk screen positive or risk raised: review the crisis plan and complete plan C today. Record here only what was done in this session. If a harm-to-others answer is positive, work through your duty to protect first. Plan C is not the whole response.', { italics: true }),
-          p('[GAP — Simon to write: duty-to-protect steps]', { italics: true, after: 0 }),
+          p('Follow the private duty-to-protect steps.', { italics: true, after: 0 }),
         ], { span: 2 }),
       ]}),
+      labelRow('What was said', 3000, 7080),
+      labelRow('Questions and answers', 3000, 7080),
+      labelRow('Client location', 3000, 7080),
+      labelRow('My judgment', 3000, 7080),
+      labelRow('Who I consulted', 3000, 7080),
+      labelRow('What I did and disclosed', 3000, 7080),
+      labelRow('Attempts that failed', 3000, 7080),
+      labelRow('What I told the client', 3000, 7080),
+      labelRow('What I considered and decided against', 3000, 7080),
+      labelRow('What happens next', 3000, 7080),
+      labelRow('California 24-hour report (agency, time, how)', 3000, 7080),
       labelRow('Action taken (consult, referral, ED, 988, none)', 3000, 7080),
     ],
   });
@@ -1178,6 +1190,39 @@ function buildROI() {
 }
 
 // ===========================================================================
+// 9. Disclosure Log
+// ===========================================================================
+// One per client. The columns are what an accounting of disclosures must give
+// (45 CFR 164.528(b)(2)).
+function buildDisclosureLog() {
+  const c = [];
+  c.push(h1('Disclosure Log'));
+  c.push(new Table({
+    width: { size: CONTENT_WIDTH, type: WidthType.DXA },
+    columnWidths: [3000, 7080],
+    rows: [
+      labelRow('Client name', 3000, 7080),
+      labelRow('Client ID / record #', 3000, 7080),
+    ],
+  }));
+  c.push(spacer());
+  c.push(p("Log each disclosure made without the client's signed release, other than for treatment, payment, or healthcare operations. Keep this log with the client's record: the client can ask for a list of these disclosures from the last six years.", { italics: true }));
+
+  const widths = [1500, 3100, 2980, 2500];
+  const heads = ['Date', 'Who received it, and their address', 'What was disclosed', 'Why'];
+  c.push(new Table({
+    width: { size: CONTENT_WIDTH, type: WidthType.DXA },
+    columnWidths: widths,
+    rows: [
+      new TableRow({ tableHeader: true, children: heads.map((h, i) => cell(widths[i], [h], { shade: 'F0F2F5', bold: true })) }),
+      ...Array.from({ length: 10 }, () => new TableRow({ cantSplit: true, children: widths.map(w => cell(w, ['', '', ''])) })),
+    ],
+  }));
+
+  return makeDoc(c, 'Disclosure Log');
+}
+
+// ===========================================================================
 // Build all
 // ===========================================================================
 (async () => {
@@ -1190,5 +1235,6 @@ function buildROI() {
   await write('Progress_Note_Template.docx',   buildProgressNote());
   await write('Superbill_Template.docx',       buildSuperbill());
   await write('Release_of_Information.docx',   buildROI());
+  await write('Disclosure_Log.docx',           buildDisclosureLog());
   console.log('Done.');
 })();

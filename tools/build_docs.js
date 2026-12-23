@@ -161,6 +161,10 @@ function consentChildren() {
   return [
     h1('Informed Consent for Psychotherapy'),
     p(`${C.identity.legal_entity} ("the Practice")`),
+    p([
+      new TextRun({ text: 'Version 1.1 — revised ', bold: true }),
+      new TextRun('December 22, 2026 (confidentiality, and urgent contact between sessions).'),
+    ]),
     p(`This document describes the services ${C.identity.clinician_with_credentials} ("the Therapist") provides, your rights as a client, and the mutual expectations that shape our work together. Please read it in full, raise any questions, and sign below. Therapy begins only when consent is informed.`),
 
     h2('1. About the therapist'),
@@ -187,11 +191,11 @@ function consentChildren() {
 
     h2('6. Confidentiality'),
     p('Communications are confidential and protected by federal and state law, with the following exceptions:'),
-    bullet('Imminent risk of serious harm to yourself or another identifiable person.'),
+    bullet('There is a serious risk that you will harm yourself or someone else, or you make a serious threat to harm another person or an identifiable group of people. If this happens, I may contact the police, the person at risk, or others who can help keep people safe. I will tell you first if it is safe to do so.'),
     bullet('Suspected abuse or neglect of a child, dependent adult, or elder — mandated reporting.'),
     bullet('A valid court order that compels disclosure.'),
     bullet('Coordination of care with other providers, only with your signed release.'),
-    p('When reasonable, the Therapist will discuss any disclosure with you beforehand and release only the minimum information necessary.'),
+    p('For any other disclosure, the Therapist will discuss it with you beforehand when reasonable. The Therapist releases only the minimum information necessary.'),
 
     h2('7. Records, electronic communication, and social media'),
     bullet('Clinical records are maintained in a HIPAA-compliant electronic health record system and retained per state law (minimum 7 years for adults).'),
@@ -231,9 +235,9 @@ function nppChildren() {
     h1('Notice of Privacy Practices'),
     p([
       new TextRun({ text: 'Effective date: ', bold: true }),
-      new TextRun('August 1, 2026'),
+      new TextRun('December 22, 2026'),
     ]),
-    p('This notice describes how health information about you may be used and disclosed, and how you can get access to this information. Please review it carefully.'),
+    p('THIS NOTICE DESCRIBES HOW MEDICAL INFORMATION ABOUT YOU MAY BE USED AND DISCLOSED AND HOW YOU CAN GET ACCESS TO THIS INFORMATION. PLEASE REVIEW IT CAREFULLY.', { bold: true }),
 
     h2('Our commitment'),
     p(`${C.identity.legal_entity} ("we," "us") is committed to protecting the privacy of your protected health information ("PHI"). This notice is provided in accordance with the Health Insurance Portability and Accountability Act (HIPAA) and the HITECH Act.`),
@@ -250,23 +254,23 @@ function nppChildren() {
     bullet('Sale of PHI — we do not and will not sell PHI.'),
 
     h2('Uses and disclosures permitted or required without your authorization'),
-    bullet('When required by law (e.g., valid court order, subpoena with appropriate legal process).'),
+    bullet('When required by law. Examples are a valid court order, a subpoena with appropriate legal process, and a warning or police report that state law requires when a client makes a serious threat of violence.'),
     bullet('Public health activities and reporting of abuse, neglect, or domestic violence as required by state law.'),
-    bullet('Serious threat to health or safety — disclosure to those reasonably able to prevent or lessen the threat.'),
+    bullet('To prevent or lessen a serious and imminent threat to your health or safety, or to another person or the public. We share information only with people reasonably able to prevent or lessen the threat, including the person at risk and the police.'),
     bullet('Workers\' compensation, as authorized by applicable law.'),
     bullet('Health oversight activities, coroners, law enforcement, and specialized government functions per HIPAA.'),
 
     h2('Your rights'),
-    bullet('Right to request restrictions on uses and disclosures. We will try to accommodate reasonable requests but are not required to agree.'),
+    bullet('Right to request restrictions on uses and disclosures. We will try to accommodate reasonable requests but are not required to agree. We must agree if you ask us not to share information with your health plan about a service you have paid for in full yourself, unless the law requires us to share it.'),
     bullet('Right to confidential communications by alternative means or at alternative locations.'),
     bullet('Right to access and obtain a copy of your PHI within 30 days (a reasonable fee may apply).'),
     bullet('Right to request an amendment of your PHI if you believe it is incorrect or incomplete.'),
-    bullet('Right to an accounting of certain disclosures made in the six years prior to your request.'),
+    bullet('Right to a list (an "accounting") of certain disclosures we made in the six years before your request, including disclosures to the police or a person at risk. It gives the date, who received the information, what was shared, and why. We respond within 60 days, or tell you if we need up to 30 more. The first list in any 12 months is free.'),
     bullet('Right to a paper copy of this notice even if you agreed to receive it electronically.'),
     bullet('Right to be notified following a breach of your unsecured PHI.'),
 
     h2('Our duties'),
-    p('We are required by law to maintain the privacy and security of your PHI, provide this notice, abide by its terms currently in effect, and notify you of any breach of unsecured PHI. We reserve the right to change this notice and to make the revised notice effective for all PHI we maintain. Revised notices will be posted on our website and made available in the office and through the client portal.'),
+    p('We are required by law to maintain the privacy and security of your PHI, provide this notice, abide by its terms currently in effect, and notify you of any breach of unsecured PHI. We reserve the right to change this notice and to make the revised notice effective for all PHI we maintain. Revised notices will be posted on our website, sent to you on request, and made available through the client portal.'),
 
     h2('How to contact us or file a complaint'),
     p('To exercise any of the rights above, or if you believe your privacy rights have been violated, contact the Practice Privacy Officer:'),
@@ -625,8 +629,8 @@ function telehealthChildren() {
     h1('Telehealth Informed Consent'),
     p(C.identity.legal_entity),
     p([
-      new TextRun({ text: 'Version 1.1 — revised ', bold: true }),
-      new TextRun('December 14, 2026 (telehealth-only). Reviewed annually.'),
+      new TextRun({ text: 'Version 1.2 — revised ', bold: true }),
+      new TextRun('December 22, 2026 (emergency contact, and limits of confidentiality). Reviewed annually.'),
     ]),
     p(`This document describes how telehealth services are delivered by ${C.identity.legal_entity} and asks for your written consent before we begin. Read it alongside the Informed Consent for Psychotherapy and the Notice of Privacy Practices. Where this document and the Informed Consent for Psychotherapy address the same topic, both apply; the more specific requirement controls.`),
 
@@ -683,7 +687,7 @@ function telehealthChildren() {
     p('If, in my clinical judgment, telehealth is no longer appropriate for your care, I will discuss alternatives with you, which may include referral to a local in-person clinician or a higher level of care.'),
 
     h2('9. Confidentiality and recording'),
-    p('The confidentiality protections that apply to in-person sessions apply to telehealth sessions, including the limits described in the Informed Consent for Psychotherapy (mandatory reporting, imminent risk to self or others, court order, and similar). In addition:'),
+    p('The confidentiality protections that apply to in-person sessions apply to telehealth sessions, including the limits described in the Informed Consent for Psychotherapy (mandatory reporting, serious risk of harm to you or someone else, serious threats to harm others, court order, and similar). In addition:'),
     bullet('I will not record audio or video of any session.'),
     bullet('You agree not to record audio or video of sessions, take screenshots, or share session content without my written consent.'),
     bullet('If I learn that recording has occurred without consent, we will discuss next steps and I may decline to continue telehealth.'),
@@ -699,7 +703,7 @@ function telehealthChildren() {
     bullet('Go to the nearest emergency department.'),
     bullet(`Between sessions, you can also call me at ${C.contact.phone} at any time. If I do not pick up, I will call you back within 60 minutes. Do not wait for a call back if anyone is in immediate danger.`),
     bullet('Follow the crisis plan we complete at your first session.'),
-    bullet('If clinically indicated and consistent with my legal duties, I may contact your designated emergency contact or local emergency services to assist.'),
+    bullet('If clinically indicated and consistent with my legal duties, I may contact your designated emergency contact, local emergency services, the police, or a person at risk.'),
     p('If we lose connection during a session, I will attempt to reconnect by phone for at least 15 minutes. If I cannot reach you and I am concerned for your safety, I may contact your designated emergency contact or local emergency services.'),
 
     h2('11. Backup plan for technology problems'),
