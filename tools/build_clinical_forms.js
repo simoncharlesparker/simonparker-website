@@ -919,7 +919,7 @@ function buildProgressNote() {
       ]}),
       new TableRow({ children: [
         cell(CONTENT_WIDTH, [
-          p('Risk screen positive or risk raised: review the crisis plan and complete plan C today. Record here only what was done in this session. If a harm-to-others answer is positive, work through your duty to protect first. Plan C is not the whole response.', { italics: true }),
+          p('Risk screen positive or risk raised: review the crisis plan and complete plan C today. Record here only what was done in this session. If a harm-to-others answer is positive: call emergency services first if anyone is in immediate danger. Then work through your duty-to-protect steps before plan C. Plan C is not the whole response.', { italics: true }),
           p('Follow the private duty-to-protect steps.', { italics: true, after: 0 }),
         ], { span: 2 }),
       ]}),
