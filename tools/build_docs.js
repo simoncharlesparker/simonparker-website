@@ -163,13 +163,13 @@ function consentChildren() {
     h1('Informed Consent for Psychotherapy'),
     p(`${C.identity.legal_entity} ("the Practice")`),
     p([
-      new TextRun({ text: 'Version 1.1 — revised ', bold: true }),
-      new TextRun('December 22, 2026 (confidentiality, and urgent contact between sessions).'),
+      new TextRun({ text: 'Version 1.2 — revised ', bold: true }),
+      new TextRun('December 27, 2026 (description of services).'),
     ]),
     p(`This document describes the services ${C.identity.clinician_with_credentials} ("the Therapist") provides, your rights as a client, and the mutual expectations that shape our work together. Please read it in full, raise any questions, and sign below. Therapy begins only when consent is informed.`),
 
     h2('1. About the therapist'),
-    p(`${C.identity.clinician_with_credentials} — licensed clinical social worker in ${LICENSE_SENTENCE}. NPI ${C.registry.npi}. Trained in ${CBC_SENTENCE}, ${IPT_SENTENCE}, and ${PSY_SENTENCE}.`),
+    p(`${C.identity.clinician_with_credentials} — licensed clinical social worker in ${LICENSE_SENTENCE}. NPI ${C.registry.npi}. Trained in ${C.andList([CBC_SENTENCE, IPT_SENTENCE, ...(C.frameworks.psychodynamic.offered ? [PSY_SENTENCE] : [])])}.`),
 
     h2('2. Therapeutic services'),
     p(`The Therapist provides outpatient psychotherapy to ${C.niche.audience} with ${C.niche.areas_sentence}, using ${C.niche.approaches_short}.`),

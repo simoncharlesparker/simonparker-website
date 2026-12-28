@@ -105,14 +105,17 @@ const crisisLine = C.crisis.line_full;
 const andList = xs => xs.length <= 2 ? xs.join(' and ')
   : xs.slice(0, -1).join(', ') + ', and ' + xs[xs.length - 1];
 
-// Every framework the practice offers, for documents. Psychodynamic therapy
-// has no attribution yet (Simon to supply), so none is printed for it.
+// Every framework the practice offers, for documents. Psychodynamic therapy is
+// listed only while frameworks.psychodynamic.offered is true. It has no
+// attribution yet (Simon to supply), so none is printed for it.
 const frameworksList = [
   `${C.frameworks.cbc.short} (following ${C.frameworks.cbc.attribution})`,
   `${C.frameworks.ipt.name} (following ${C.frameworks.ipt.attribution})`,
-  C.frameworks.psychodynamic.attribution
-    ? `${C.frameworks.psychodynamic.short} (following ${C.frameworks.psychodynamic.attribution})`
-    : C.frameworks.psychodynamic.short,
+  ...(C.frameworks.psychodynamic.offered
+    ? [C.frameworks.psychodynamic.attribution
+        ? `${C.frameworks.psychodynamic.short} (following ${C.frameworks.psychodynamic.attribution})`
+        : C.frameworks.psychodynamic.short]
+    : []),
 ];
 
 // Telehealth-only wording for client documents (office sublease addendum, 14 Dec 2026).

@@ -42,7 +42,7 @@ const FRAMEWORK_CHECKBOX_LINE =
   `(${C.frameworks.cbc.attribution.replace(/, and /g, ' / ').replace(/, /g, ' / ')})` +
   `    ☐ ${C.frameworks.ipt.name} ` +
   `(${C.frameworks.ipt.attribution.replace(/, and /g, ' / ').replace(/, /g, ' / ')})` +
-  `    ☐ ${C.frameworks.psychodynamic.name}` +
+  (C.frameworks.psychodynamic.offered ? `    ☐ ${C.frameworks.psychodynamic.name}` : '') +
   '    ☐ Other: __________';
 // Telehealth-only (office sublease addendum, 14 Dec 2026). Throws if the
 // private constants file with the business address is missing.
@@ -891,7 +891,7 @@ function buildProgressNote() {
   c.push(spacer());
 
   c.push(h2('A — Assessment'));
-  c.push(p('Clinical formulation: themes, progress against treatment plan goals, framework alignment (Beckian CBT + REBT / IPT / psychodynamic), barriers, hypotheses.', { italics: true }));
+  c.push(p(`Clinical formulation: themes, progress against treatment plan goals, framework alignment (Beckian CBT + REBT / IPT${C.frameworks.psychodynamic.offered ? ' / psychodynamic' : ''}), barriers, hypotheses.`, { italics: true }));
   for (let i = 0; i < 5; i++) c.push(fillLine(''));
   c.push(spacer());
 

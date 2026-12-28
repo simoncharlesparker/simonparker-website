@@ -5,7 +5,7 @@ Static site for Simon Parker Therapy, LLC (Pittsburgh, PA). Live at https://simo
 ## Pages
 - `index.html`: Home
 - `about.html`: About Simon (with portrait)
-- `approach.html`: The Approach (CBC + IPT)
+- `approach.html`: The Approach (CBT + IPT)
 - `fees.html`: Fees and payment
 - `faq.html`: Frequently asked questions
 - `contact.html`: Contact form and details
