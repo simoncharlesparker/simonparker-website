@@ -146,13 +146,13 @@
     "audience": "adults",
     "areas": ["depression", "anxiety", "trauma-related problems"],
     "areas_sentence": "depression, anxiety, and trauma-related problems",
-    "approaches_sentence": "CBT (Cognitive Behavioural Counselling), REBT, IPT, and psychodynamic therapy",
-    "approaches_short": "CBT, REBT, IPT, and psychodynamic therapy",
-    "summary": "Adults with depression, anxiety, and trauma-related problems. CBT, REBT, IPT, and psychodynamic therapy. Telehealth in Pennsylvania and California."
+    "approaches_sentence": "Cognitive Behavioral Therapy (CBT) and Interpersonal Psychotherapy (IPT)",
+    "approaches_short": "CBT and IPT",
+    "summary": "Adults with depression, anxiety, and trauma-related problems. CBT and IPT. Telehealth in Pennsylvania and California."
   },
   "frameworks": {
     "cbc": {
-      "_note": "Internal key remains 'cbc' for backward compatibility with build scripts; publicly the framework is now presented as Beckian CBT combined with REBT.",
+      "_note": "Internal key remains 'cbc' for backward compatibility with build scripts; publicly the framework is called CBT (Cognitive Behavioral Therapy), which includes REBT. Decided 27 Dec 2026: 'Cognitive Behavioural Counselling' appears on the site only inside the title of the Trower, Jones, and Dryden book, because the name is not known in the US.",
       "acronym": "CBT",
       "name": "Cognitive Behavioral Therapy",
       "short": "Beckian CBT combined with REBT",
@@ -167,18 +167,27 @@
       "citation": "Weissman, M. M., Markowitz, J. C., & Klerman, G. L. (2018). The Guide to Interpersonal Psychotherapy: Updated and Expanded Edition. Oxford University Press."
     },
     "psychodynamic": {
-      "_note": "Confirmed as an offering, 24 Nov 2026. Attribution and citation still to come from Simon. Do not fill them in from anywhere else.",
+      "_note": "NOT OFFERED FOR NOW, decided 27 Dec 2026: the practice offers CBT and IPT only. This is a pause, not a retirement: do not delete this entry or parked_wording. To bring it back: set offered to true, put parked_wording back on the approach, about and FAQ pages, update niche and taglines, and rebuild. verify.py enforces whichever way the switch is set. Attribution and citation still to come from Simon. Do not fill them in from anywhere else.",
+      "offered": false,
       "name": "Psychodynamic therapy",
       "short": "psychodynamic therapy",
       "attribution": "",
-      "citation": ""
+      "citation": "",
+      "parked_wording": {
+        "approach_card": [
+          "An approach that looks at how earlier experiences and recurring patterns in relationships shape how you feel and act now, including patterns you may not be fully aware of.",
+          "Useful for depression, anxiety, and difficulties that keep coming back in different forms, where understanding why something keeps happening is part of changing it."
+        ],
+        "faq": "Psychodynamic therapy looks at how earlier experiences and recurring patterns in relationships shape what is happening now, including patterns you may not be fully aware of.",
+        "about": "I also offer psychodynamic therapy."
+      }
     }
   },
   "voice_paragraph_locked": "I'm a British therapist, and let's be honest, British people are not exactly famous for spilling our feelings. If talking openly feels unnatural, that's okay. I'm used to it. You won't get judgment or a wall of therapist-speak here. Just a thoughtful space to be honest, reflect, and grow.",
   "taglines": {
     "hero_short": "Therapy for adults with depression, anxiety, and trauma-related problems.",
     "footer_tagline": "Therapy for adults with depression, anxiety, and trauma-related problems. Telehealth in Pennsylvania and California.",
-    "meta_description": "Therapy with Simon Parker, LCSW, for adults with depression, anxiety, and trauma-related problems. CBT, REBT, IPT, and psychodynamic therapy. Telehealth in Pennsylvania and California.",
+    "meta_description": "Therapy with Simon Parker, LCSW, for adults with depression, anxiety, and trauma-related problems. CBT and IPT. Telehealth in Pennsylvania and California.",
     "insurance_status": "Insurance: joining insurance networks.",
     "_insurance_status_note": "Public wording for insurance while panels are pending. Name no insurer here or on the site until a panel has actually approved, and never say or imply in-network status before then. This is the only entry: build_website.js renders it in full through the insurance_status marker, and without its leading 'Insurance: ' (insurance_status_body) where the page already labels it Insurance. Pages pair it with availability's status sentence (avail_status)."
   },

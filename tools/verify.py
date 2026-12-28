@@ -101,8 +101,8 @@ MUST_HEAD = [
 ]
 PAGE_SPECIFIC = {
     # Positioning from 24 Nov 2026: depression, anxiety, and trauma-related
-    # problems as three equal areas; CBT (Cognitive Behavioural Counselling),
-    # IPT, and psychodynamic therapy named on the home page.
+    # problems as three equal areas. CBT and IPT are the two approaches named
+    # (27 Dec 2026); section 8d-i below handles psychodynamic therapy.
     "index.html":    ["high-pressure roles", "trauma-related problems",
                       "credibility", "path-tile",
                       "Deciding whether to reach out",
@@ -110,11 +110,12 @@ PAGE_SPECIFIC = {
                       PC.C["niche"]["approaches_sentence"],
                       "MSW, University of Southern California",
                       "ProfessionalService"],
-    "about.html":    ["British therapist", "VA", "psychodynamic therapy",
+    "about.html":    ["British therapist", "VA",
+                      "Cognitive Behavioral Therapy (CBT)",
                       "simon-parker-portrait.jpg", "CW024575",
                       "\"@type\": \"Person\""],
     "approach.html": ["Beckian", "REBT", "Interpersonal Psychotherapy", "IPT",
-                      "Cognitive Behavioural Counselling", "Psychodynamic therapy",
+                      "Cognitive Behavioral Therapy (CBT)",
                       "Trauma-related problems",
                       "Beck and Ellis", "Weissman", "Why I do this", "fifteen years",
                       "The REBT part"],
@@ -135,7 +136,7 @@ PAGE_SPECIFIC = {
                       "by exception",
                       "First-cohort pricing"],
     "faq.html":      ["988", "Self-pay is available on request", "Beckian CBT", "IPT",
-                      "psychodynamic", "FAQPage"],
+                      "FAQPage"],
     # No contact form since 14 Dec 2026 (Web3Forms had no BAA): email and
     # phone only, until a SimplePractice widget replaces it. See 8g below.
     "contact.html":  ["info@simonparker.com", "direct-contact",
@@ -321,7 +322,7 @@ section("Practice voice and bio")
 voice = (ROOT / "Practice_Voice_and_Bio.md").read_text()
 VOICE_CHECKS = [
     "v1 (original)",
-    "v5 (current",
+    "v6 (current",
     "spilling our feelings",         # verbatim paragraph
     "wall of therapist-speak",       # verbatim paragraph
     "Beckian CBT",
@@ -662,6 +663,21 @@ if _legal is not None:
         fail(f"website: the VA must be named exactly once, in about.html; found {_va_hits}")
 
     # 8d. Compliance .docx files pick up the constants.
+    # 8d-i. Approaches named on the site (decided 27 Dec 2026). The switch is
+    # frameworks.psychodynamic.offered: while it is false no public page may
+    # mention psychodynamic therapy, and when it is true the pages that list
+    # the approaches must. "Cognitive Behavioural Counselling" is not a name
+    # people in the US know, so it may appear only inside the book title.
+    _psy_offered = PC.C["frameworks"]["psychodynamic"]["offered"]
+    for page in PAGES + ["404.html"]:
+        _page_src = (WEB / page).read_text(encoding="utf-8")
+        if not _psy_offered:
+            _must_not_contain(_page_src.lower(), "psychodynamic", f"website/{page} [not offered for now]")
+        elif page in ("index.html", "about.html", "approach.html", "faq.html"):
+            _must_contain(_page_src.lower(), "psychodynamic", f"website/{page} [offered]")
+        _must_not_contain(_page_src.replace("Cognitive Behavioural Counselling in Action", ""),
+                          "Cognitive Behavioural Counselling", f"website/{page} [say CBT]")
+
     # Expectations are tuned to what each document actually contains
     # today (so every constant that the build scripts render IS tested).
     # Items listed under SHOULD are content gaps — flagged as warnings
@@ -796,10 +812,12 @@ if _legal is not None:
         f = (COMP if (COMP / name) in _bodies else CLIN) / name
         _must_contain(_bodies.get(f, ""), "bills your plan directly", f"{_rel(f)} [insurance-only]")
         _must_contain(_bodies.get(f, ""), "Self-pay is available on request", f"{_rel(f)} [self-pay on request]")
-    # (d) Psychodynamic therapy wherever the frameworks are listed.
+    # (d) Psychodynamic therapy in the documents that list the frameworks:
+    # present while it is offered, absent while it is not.
+    _psy_check = _must_contain if PC.C["frameworks"]["psychodynamic"]["offered"] else _must_not_contain
     for f in (COMP / "Informed_Consent.docx", CLIN / "Treatment_Plan_Template.docx",
               CLIN / "Progress_Note_Template.docx"):
-        _must_contain(_bodies.get(f, "").lower(), "psychodynamic", f"{_rel(f)} [psychodynamic]")
+        _psy_check(_bodies.get(f, "").lower(), "psychodynamic", f"{_rel(f)} [psychodynamic]")
 
     # (e) Good Faith Estimate fees come only from practice_constants.json:
     # the 50-minute session's code at the session fee, the others at their

@@ -255,7 +255,7 @@ main > .container > .callout:last-child, main > .container > .band-alt:last-chil
 }
 /* Two items share the page's centre line instead of leaving a third gap. */
 @media (min-width: 860px) {
-  .cards:has(> :nth-child(2):last-child) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--col-gap); }
+  .cards:not(.cards--rows):has(> :nth-child(2):last-child) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--col-gap); }
 }
 .card { border-top: 2px solid var(--leaf); padding-top: 20px; }
 /* Long entries of uneven length: name on the left, text on the right. */
