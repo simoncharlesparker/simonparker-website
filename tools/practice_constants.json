@@ -80,7 +80,9 @@
     "_doc": "Decided 14 Dec 2026: the practice is insurance-only, with self-pay available on request at the session rate. No sliding scale, no out-of-network superbills on the website. session_50min_price_usd is still the listed rate, the self-pay rate and the late-cancellation fee basis."
   },
   "training": {
-    "_comment": "B2B training line: CBT/REBT skills for high-stress frontline teams. Page = website/for-teams.html. Nav label = 'For businesses'.",
+    "_comment": "B2B training line: CBT/REBT skills for high-stress frontline teams. Page = for-teams.html, in website/ while shown and in parked/ while not. Nav label = 'For businesses'.",
+    "shown": false,
+    "_shown_note": "While false, the page is not published: it is kept in parked/, nothing on the site links to it, and /for-teams redirects to the home page. To bring it back, set this to true and follow parked/README.md. verify.py enforces whichever way the switch is set.",
     "nav_label": "For businesses",
     "page_url": "for-teams.html",
     "positioning_tagline": "Practical skills for thinking clearly under pressure.",

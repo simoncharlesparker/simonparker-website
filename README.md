@@ -5,6 +5,7 @@ Source for [simonparker.com](https://simonparker.com), the web presence for Simo
 ## What's here
 
 - `website/` — the static site served to visitors. 9 HTML pages, `styles.css`, `robots.txt`, `sitemap.xml`, `_headers`, `favicon.svg`, and the `images/` folder (including the Open Graph card)
+- `parked/` — pages kept but not published, with the steps for bringing them back
 - `tools/` — build and verification scripts
   - `practice_constants.json` is the single source of truth for identity, licensing, contact, framework, and fee details
   - `practice_constants.js` and `practice_constants.py` expose the JSON to Node and Python build scripts

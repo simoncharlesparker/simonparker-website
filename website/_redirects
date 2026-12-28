@@ -1,0 +1,4 @@
+# Redirects, read by Cloudflare. 302 means temporary.
+/for-teams / 302
+/for-teams/ / 302
+/for-teams.html / 302

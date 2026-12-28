@@ -19,6 +19,7 @@ const C = require('./practice_constants');
 const NPP = require('./notice_of_privacy_practices');
 
 const WEB = path.join(__dirname, '..', 'website');
+const PARKED = path.join(__dirname, '..', 'parked');
 const PAGES = ['index.html', 'about.html', 'approach.html', 'fees.html', 'for-teams.html', 'faq.html', 'contact.html', 'privacy.html', 'notice-of-privacy-practices.html'];
 
 // Nav items carry both the file they live in on disk and the URL the site
@@ -28,8 +29,14 @@ const PAGES = ['index.html', 'about.html', 'approach.html', 'fees.html', 'for-te
 // what buildPage() passes in and what the active-page match is keyed on;
 // `href` is the served URL and is what ends up in the markup.
 //
+// The training page is the one page with a switch (training.shown). While it is
+// false the page lives in parked/, which is not published, and its link is left
+// out of every public page's nav and footer. It is still built, with its own
+// link in place, so that it stays current and is ready to go back.
+//
 // The home URL is "/" rather than "index": Cloudflare 307s both /index.html
 // and /index to /, so "/" is the only form that serves the homepage directly.
+const TRAINING_PAGE = 'for-teams.html';
 const NAV_ITEMS = [
   { page: 'index.html',      href: '/',           label: 'Home' },
   { page: 'about.html',      href: 'about',       label: 'About' },
@@ -147,8 +154,8 @@ const INLINE = {
 // `activeFile` is the filename on disk (e.g. 'about.html'), not the served
 // URL, so the active-page match stays keyed on something that is unambiguous
 // and that the caller already has.
-function buildNav(activeFile) {
-  const items = NAV_ITEMS.map(n => {
+function buildNav(activeFile, showTraining) {
+  const items = NAV_ITEMS.filter(n => n.page !== TRAINING_PAGE || showTraining).map(n => {
     const cls = [];
     if (n.page === activeFile) cls.push('active');
     if (n.cta) cls.push('nav-cta');
@@ -170,7 +177,7 @@ function buildNav(activeFile) {
   ].join('\n');
 }
 
-function buildFooter() {
+function buildFooter(showTraining) {
   const licenseLinks = PUBLIC_LICENSES
     .map(l => `        <span class="footer-item">${l.state} ${l.profession} ${l.number}</span>`)
     .join('\n');
@@ -189,7 +196,7 @@ function buildFooter() {
     '        <a href="about">About</a>',
     '        <a href="approach">Approach</a>',
     '        <a href="fees">Fees</a>',
-    `        <a href="for-teams">${C.training.nav_label}</a>`,
+    ...(showTraining ? [`        <a href="for-teams">${C.training.nav_label}</a>`] : []),
     '        <a href="faq">FAQ</a>',
     '        <a href="contact">Contact</a>',
     `        <a href="notice-of-privacy-practices">${NPP.TITLE}</a>`,
@@ -390,7 +397,14 @@ function replaceBlock(html, name, content) {
 // Main --------------------------------------------------------------------
 
 function buildPage(filename) {
-  const full = path.join(WEB, filename);
+  const parked = filename === TRAINING_PAGE && !C.training.shown;
+  const full = path.join(parked ? PARKED : WEB, filename);
+  const showTraining = C.training.shown || parked;
+  if (!fs.existsSync(full)) {
+    console.error(`  ✗ ${filename}: not found at ${full} (training.shown is ${C.training.shown}; see parked/README.md)`);
+    process.exitCode = 1;
+    return;
+  }
   const before = fs.readFileSync(full, 'utf8');
 
   // 1. inline replacements
@@ -405,10 +419,10 @@ function buildPage(filename) {
   const afterAttrs = syncFaqJsonLd(replaceAttributeValues(afterInline), filename);
 
   // 3. nav block
-  const { out: afterNav, touched: navTouched } = replaceBlock(afterAttrs, 'nav', buildNav(filename));
+  const { out: afterNav, touched: navTouched } = replaceBlock(afterAttrs, 'nav', buildNav(filename, showTraining));
 
   // 4. footer block
-  const { out: afterFooter, touched: footerTouched } = replaceBlock(afterNav, 'footer', buildFooter());
+  const { out: afterFooter, touched: footerTouched } = replaceBlock(afterNav, 'footer', buildFooter(showTraining));
 
   // 5. analytics block
   const { out: afterAnalytics, touched: analyticsTouched } = replaceBlock(afterFooter, 'analytics', buildAnalytics());
