@@ -629,6 +629,9 @@ if _legal is not None:
     import html as _html
     import json as _json_hours
     _bad_hours = []
+    # The home page's opening line says "a lovely weekend", which is not about
+    # hours. Only that exact phrase, on that page, is ignored.
+    _not_hours = {"index.html": "everything from a lovely weekend to the roof coming off"}
     for page in LINK_CHECKED:
         raw = (WEB / page).read_text(encoding="utf-8")
         for block in re.findall(r'<script type="application/ld\+json">([\s\S]*?)</script>', raw):
@@ -639,7 +642,8 @@ if _legal is not None:
         body = re.sub(r"<!--[\s\S]*?-->|<(script|style)[\s\S]*?</\1>", "", raw)
         # With tags (so attributes such as meta descriptions count), then without.
         for txt in {_html.unescape(body), _html.unescape(re.sub(r"<[^>]+>", " ", body))}:
-            _bad_hours += [f"website/{page}: '{m.group(0)}'" for m in _other_hours.finditer(txt.replace(_hours, ""))]
+            _bad_hours += [f"website/{page}: '{m.group(0)}'" for m in _other_hours.finditer(
+                txt.replace(_hours, "").replace(_not_hours.get(page, _hours), ""))]
     for b in sorted(set(_bad_hours)):
         fail(f"hours other than {_hours} on {b}")
     if not _bad_hours:
