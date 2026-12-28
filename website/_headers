@@ -82,8 +82,6 @@
   Cache-Control: public, max-age=300, must-revalidate
 /fees
   Cache-Control: public, max-age=300, must-revalidate
-/for-teams
-  Cache-Control: public, max-age=300, must-revalidate
 /faq
   Cache-Control: public, max-age=300, must-revalidate
 /contact

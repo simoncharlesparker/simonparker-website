@@ -32,6 +32,19 @@ TOOLS = ROOT / "tools"
 sys.path.insert(0, str(TOOLS))
 import practice_constants as PC  # noqa: E402
 
+# The training page has a switch, training.shown. While it is false the page is
+# kept in parked/, which is not published. It stays in PAGES either way, so
+# every check on it still runs, on the copy in whichever folder it lives in.
+TRAINING_PAGE = "for-teams.html"
+TRAINING_SHOWN = PC.C["training"]["shown"]
+PARKED = ROOT / "parked"
+
+
+def page_path(page):
+    """Where a page lives on disk: website/, or parked/ for a page not published."""
+    return (PARKED if page == TRAINING_PAGE and not TRAINING_SHOWN else WEB) / page
+
+
 OK, WARN, FAIL = [], [], []
 
 def ok(msg):  OK.append(msg);  print(f"  ✓ {msg}")
@@ -50,7 +63,7 @@ EXPECTED = [
     WEB / "about.html",
     WEB / "approach.html",
     WEB / "fees.html",
-    WEB / "for-teams.html",
+    page_path(TRAINING_PAGE),
     WEB / "faq.html",
     WEB / "contact.html",
     WEB / "privacy.html",
@@ -153,7 +166,7 @@ PAGE_SPECIFIC = {
 LINK_CHECKED = PAGES + ["404.html"]
 
 for page in PAGES:
-    txt = (WEB / page).read_text()
+    txt = page_path(page).read_text()
     for needle, label in MUST_ALL:
         if needle in txt: ok(f"{page}: has {label}")
         else:             fail(f"{page}: missing {label}")
@@ -178,7 +191,7 @@ for page in PAGES:
 # ruled out separately, below, or this check would quietly stop noticing the
 # exact regression it used to make impossible.
 for page in LINK_CHECKED:
-    txt = (WEB / page).read_text(encoding="utf-8")
+    txt = page_path(page).read_text(encoding="utf-8")
     hrefs = re.findall(r'href="([^"]+)"', txt) + re.findall(r'src="([^"]+)"', txt)
     # "styles.css?v=20261221": the query only makes browsers fetch a new
     # version instead of their week-old cached copy, so it is not part of the path.
@@ -190,6 +203,9 @@ for page in LINK_CHECKED:
         # the site root, which is WEB. "/" and "" both mean the homepage.
         rel = h.lstrip("/")
         candidates = [WEB / rel, WEB / f"{rel}.html"] if rel else [WEB / "index.html"]
+        # The parked page's own link to itself resolves in parked/.
+        if page == TRAINING_PAGE and f"{rel}.html" == TRAINING_PAGE:
+            candidates.append(page_path(TRAINING_PAGE))
         if not any(c.resolve().is_file() for c in candidates):
             fail(f"{page}: broken local link → {h}")
     # No internal link may name a page by its .html filename: Cloudflare
@@ -508,7 +524,7 @@ if _legal is not None:
     else:
         ok("availability: open and closed wording sets have the same keys")
     for page in LINK_CHECKED:
-        txt = (WEB / page).read_text(encoding="utf-8")
+        txt = page_path(page).read_text(encoding="utf-8")
         for key, other in _avail_other.items():
             if (other != _avail[key] and other not in _avail.values()
                     and len(other.split()) >= 4 and other in txt):
@@ -538,14 +554,14 @@ if _legal is not None:
                 fail(f"faq.html: FAQPage JSON-LD and visible answer differ for '{q}' — rebuild")
 
     for page, items in WEB_EXPECT.items():
-        txt = (WEB / page).read_text(encoding="utf-8")
+        txt = page_path(page).read_text(encoding="utf-8")
         for needle, label in items:
             _must_contain(txt, needle, f"website/{page} [{label}]")
 
     # 8c. Every website page should have the shared footer values, including
     # the practice phone and email from the constants.
     for page in PAGES:
-        txt = (WEB / page).read_text(encoding="utf-8")
+        txt = page_path(page).read_text(encoding="utf-8")
         _must_contain(txt, _legal, f"website/{page} [footer legal_entity]")
         _must_contain(txt, _lic_pa, f"website/{page} [footer PA #]")
         _must_contain(txt, _lic_ca, f"website/{page} [footer CA #]")
@@ -555,7 +571,7 @@ if _legal is not None:
     # 8c-i. A licence marked show_on_website: false must not reach any public
     # page, by number or by state name. 404.html is included: it is public too.
     for page in LINK_CHECKED:
-        txt = (WEB / page).read_text(encoding="utf-8")
+        txt = page_path(page).read_text(encoding="utf-8")
         for lic in _hidden_lics:
             for needle in (lic["number"], lic["state"]):
                 _must_not_contain(txt, needle, f"website/{page} [hidden {lic['abbr']} licence]")
@@ -565,7 +581,7 @@ if _legal is not None:
     # public copy carries no clinical year counts: the old "a decade" and "ten
     # years" claims were wrong (MSW 2017; federal service since 2021).
     for page in LINK_CHECKED:
-        txt = (WEB / page).read_text(encoding="utf-8")
+        txt = page_path(page).read_text(encoding="utf-8")
         # Panels still in progress are never named on the site (and one has
         # already said it is closed), so no insurer names either.
         for needle in ("Highmark", "Aetna", "UPMC",
@@ -584,7 +600,7 @@ if _legal is not None:
     # out-of-network, superbill, private-pay and sliding-scale wording and the
     # out-of-network cost estimator are retired from every public page.
     for page in LINK_CHECKED:
-        txt = (WEB / page).read_text(encoding="utf-8")
+        txt = page_path(page).read_text(encoding="utf-8")
         for needle in ("out-of-network", "Out-of-network", "out of network",
                        "superbill", "Superbill", "Sliding scale", "sliding scale",
                        "reduced-fee", "Private pay", "private pay", "paying privately",
@@ -633,7 +649,7 @@ if _legal is not None:
     # hours. Only that exact phrase, on that page, is ignored.
     _not_hours = {"index.html": "everything from a lovely weekend to the roof coming off"}
     for page in LINK_CHECKED:
-        raw = (WEB / page).read_text(encoding="utf-8")
+        raw = page_path(page).read_text(encoding="utf-8")
         for block in re.findall(r'<script type="application/ld\+json">([\s\S]*?)</script>', raw):
             _bad_hours += [f"website/{page} structured data, {x}" for x in _spec_problems(_json_hours.loads(block))]
             # Prose inside the structured data (descriptions, FAQ answers).
@@ -658,7 +674,7 @@ if _legal is not None:
     # bio, as one biographical detail (5 CFR 2635.702(b)). Not in titles,
     # descriptions, taglines, the credentials strip or structured data.
     _va_hits = {page: len(re.findall(r"\bVA\b|Veterans Affairs",
-                                     (WEB / page).read_text(encoding="utf-8")))
+                                     page_path(page).read_text(encoding="utf-8")))
                 for page in LINK_CHECKED}
     _va_hits = {k: v for k, v in _va_hits.items() if v}
     if _va_hits == {"about.html": 1}:
@@ -674,7 +690,7 @@ if _legal is not None:
     # people in the US know, so it may appear only inside the book title.
     _psy_offered = PC.C["frameworks"]["psychodynamic"]["offered"]
     for page in PAGES + ["404.html"]:
-        _page_src = (WEB / page).read_text(encoding="utf-8")
+        _page_src = page_path(page).read_text(encoding="utf-8")
         if not _psy_offered:
             _must_not_contain(_page_src.lower(), "psychodynamic", f"website/{page} [not offered for now]")
         elif page in ("index.html", "about.html", "approach.html", "faq.html"):
@@ -856,7 +872,7 @@ if _legal is not None:
     # not leave out the first session's, or blur it into a range ("50-60").
     _intake = PC.C["fees"]["intake_minutes"]
     def _page_lines(page):
-        t = (WEB / page).read_text(encoding="utf-8")
+        t = page_path(page).read_text(encoding="utf-8")
         t = re.sub(r"<!--[\s\S]*?-->|<(script|style)[\s\S]*?</\1>", "", t)
         t = re.sub(r"</?(?:p|div|li|ul|h[1-6]|section|summary|details|title)\b[^>]*>", "\n", t)
         return [_html.unescape(re.sub(r"<[^>]+>", "", l)).strip() for l in t.split("\n")]
@@ -881,7 +897,7 @@ if _legal is not None:
         _must_contain(_bodies.get(f, ""), f"The first session is {_intake} minutes; its fee is shown on your "
                       "Good Faith Estimate.", f"{_rel(f)} [first session fee pointer]")
     for page in LINK_CHECKED:
-        txt = (WEB / page).read_text(encoding="utf-8")
+        txt = page_path(page).read_text(encoding="utf-8")
         for fee in sorted({f"${v}" for v in PC.C["fees"]["cpt_fees_usd"].values()}):
             _must_not_contain(txt, fee, f"website/{page} [GFE-only fee]")
     # Risk assessment: enquiries come by phone or email. The website contact
@@ -903,7 +919,7 @@ if _legal is not None:
             ok(f"{_rel(_sra)}: shows private open item {n}")
         else:
             fail(f"{_rel(_sra)}: private open item {n} is missing — rebuild")
-    _public = [f for d in (WEB, TOOLS) for f in d.glob("*")
+    _public = [f for d in (WEB, TOOLS, PARKED) for f in d.glob("*")
                if f.suffix in (".html", ".js", ".json", ".py", ".css", ".md")
                and f.name != "practice_constants.private.json"]
     _leaks = [str(_rel(f)) for f in _public
@@ -1007,7 +1023,7 @@ if _legal is not None:
     else:
         fail("website/notice-of-privacy-practices.html: does not match compliance/Notice_of_Privacy_Practices.docx \u2014 rebuild both")
     for page in PAGES:
-        _must_contain(re.sub(r"\s+", " ", (WEB / page).read_text(encoding="utf-8")),
+        _must_contain(re.sub(r"\s+", " ", page_path(page).read_text(encoding="utf-8")),
                       '<a href="notice-of-privacy-practices">Notice of Privacy Practices</a>',
                       f"website/{page} [link to the Notice]")
     _must_not_contain(_bodies.get(COMP / "Notice_of_Privacy_Practices.docx", ""), "available in the office",
@@ -1164,17 +1180,17 @@ if _legal is not None:
     # BAA-covered replacement (SimplePractice's widget) is deliberately added,
     # at which point this check and the CSP form-action change together.
     for page in LINK_CHECKED:
-        txt = (WEB / page).read_text(encoding="utf-8")
+        txt = page_path(page).read_text(encoding="utf-8")
         for needle in ("<form", "web3forms", "access_key"):
             _must_not_contain(txt.lower(), needle, f"website/{page} [no contact form]")
-    for f in sorted(WEB.rglob("*")):
+    for f in sorted([*WEB.rglob("*"), *PARKED.rglob("*")]):
         if f.is_file() and f.suffix in (".html", ".js", ".css", ".txt", ".xml", ".md", ""):
             if "web3forms" in f.read_text(encoding="utf-8", errors="ignore").lower():
                 fail(f"{f.relative_to(ROOT)}: still mentions Web3Forms")
 
     # 8h. Markers are present in every website page (so future rebuilds work)
     for page in PAGES:
-        txt = (WEB / page).read_text(encoding="utf-8")
+        txt = page_path(page).read_text(encoding="utf-8")
         if "<!--@block:nav-->" in txt and "<!--/@block:nav-->" in txt:
             ok(f"website/{page}: has nav block markers")
         else:
@@ -1200,6 +1216,8 @@ _headers_txt = (WEB / "_headers").read_text(encoding="utf-8")
 _rules = set(re.findall(r"^(/\S*)$", _headers_txt, re.M))
 
 for _page in PAGES:
+    if _page == TRAINING_PAGE and not TRAINING_SHOWN:
+        continue  # not published: section 8j checks that it has no rule
     _url = "/" if _page == "index.html" else "/" + _page[:-len(".html")]
     if _url in _rules:
         ok(f"_headers: {_url} has a cache rule")
@@ -1213,6 +1231,68 @@ for _glob in ("/*.css", "/*.js", "/*.svg", "/images/*"):
         ok(f"_headers: {_glob} still has a cache rule")
     else:
         fail(f"_headers: the {_glob} cache rule has gone")
+
+# --- 8j. The training page follows its switch (training.shown) ---
+#
+# Off: the page and its home page section are kept in parked/, and nothing the
+# site publishes links to it or mentions the training. /for-teams goes to the
+# home page with a temporary redirect. On: the page is back in every place it
+# was taken out of. parked/README.md lists the steps for bringing it back.
+section("Training page switch")
+_t = PC.C["training"]
+_redirect_lines = []
+if (WEB / "_redirects").exists():
+    _redirect_lines = [l.split() for l in (WEB / "_redirects").read_text(encoding="utf-8").splitlines()
+                       if l.strip() and not l.startswith("#")]
+_training_redirects = {l[0]: l[1:] for l in _redirect_lines if l[0].startswith("/for-teams")}
+_sitemap_txt = (WEB / "sitemap.xml").read_text(encoding="utf-8")
+_home_section = PARKED / "for-teams-home-section.html"
+_public_pages = sorted(WEB.rglob("*.html"))
+if not TRAINING_SHOWN:
+    for f in (PARKED / TRAINING_PAGE, _home_section):
+        if f.exists() and f.stat().st_size > 0:
+            ok(f"{f.relative_to(ROOT)}: kept")
+        else:
+            fail(f"{f.relative_to(ROOT)}: MISSING. The page is parked, not deleted")
+    if _home_section.exists():
+        _must_contain(_home_section.read_text(encoding="utf-8"), 'href="for-teams"',
+                      "parked/for-teams-home-section.html [link to the page]")
+    if (WEB / TRAINING_PAGE).exists():
+        fail(f"website/{TRAINING_PAGE}: published while training.shown is false")
+    else:
+        ok(f"website/{TRAINING_PAGE}: not published")
+    _training_words = ("for-teams", _t["nav_label"], _t["program_name"], _t["positioning_tagline"],
+                       "skills training", "workshop", "for teams", "business training", "training for",
+                       "high-pressure</span> teams", "high-pressure teams")
+    for f in _public_pages:
+        # Comments and tags are both searched: anyone can read the page source.
+        _src = re.sub(r"\s+", " ", f.read_text(encoding="utf-8")).lower()
+        _hits = [w for w in _training_words if w.lower() in _src]
+        if _hits:
+            fail(f"website/{f.name}: mentions the training while training.shown is false: {', '.join(_hits)}")
+        else:
+            ok(f"website/{f.name}: no link to or mention of the training")
+    _must_not_contain(_sitemap_txt, "for-teams", "website/sitemap.xml [training not shown]")
+    _must_not_contain(_headers_txt, "for-teams", "website/_headers [training not shown]")
+    for _from in ("/for-teams", "/for-teams/", "/for-teams.html"):
+        if _training_redirects.get(_from) == ["/", "302"]:
+            ok(f"_redirects: {_from} goes to the home page (302)")
+        else:
+            fail(f"_redirects: {_from} must go to / with a temporary 302, found {_training_redirects.get(_from)}")
+else:
+    for f in (PARKED / TRAINING_PAGE, _home_section):
+        if f.exists():
+            fail(f"{f.relative_to(ROOT)}: still parked while training.shown is true")
+    for page in [p for p in PAGES] + ["404.html"]:
+        _nav = re.search(r'<ul class="nav-links"[\s\S]*?</ul>', page_path(page).read_text(encoding="utf-8"))
+        _must_contain(_nav.group(0) if _nav else "", f'>{_t["nav_label"]}</a>', f"website/{page} [training in the menu]")
+    _must_contain((WEB / "index.html").read_text(encoding="utf-8"), '<a href="for-teams" class="arrow">',
+                  "website/index.html [training section]")
+    _must_contain(_sitemap_txt, "<loc>https://simonparker.com/for-teams</loc>", "website/sitemap.xml [training shown]")
+    if _training_redirects:
+        fail("_redirects: /for-teams still redirects while training.shown is true")
+    else:
+        ok("_redirects: /for-teams is not redirected")
 
 
 # --- 9. The retired legal name must not come back ---
@@ -1261,6 +1341,7 @@ def _retired_name_exempt(path: Path) -> bool:
 
 
 for p in sorted(list(WEB.rglob("*.html"))
+                + list(PARKED.rglob("*.html"))
                 + list(COMP.rglob("*.docx"))
                 + list(CLIN.rglob("*.docx"))):
     if p.name.startswith("~$"):   # Word lock file, not a document
